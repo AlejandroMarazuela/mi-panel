@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lista & Recetas">
+<meta name="theme-color" content="#f6f1e7">
+<title>Lista & Recetas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%231f9d55' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M13 18h22l-1.7 20a3.2 3.2 0 0 1-3.2 3H17.9a3.2 3.2 0 0 1-3.2-3Z'/%3E%3Cpath d='M18.5 18v-2.5a5.5 5.5 0 0 1 11 0V18'/%3E%3Cpath d='M19 28.5l3.3 3.3L30 24'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    /* acento (tema Verde por defecto) */
+    --accent:#1f9d55; --accent-ink:#ffffff; --accent-soft:#e3f3e9; --accent-soft-ink:#1b6b3d; --green:#1f9d55;
+    /* superficies claras */
+    --bg:#f7f6f2; --card:#ffffff; --bar:rgba(247,246,242,.9); --field:#ffffff;
+    --ink:#1d2521; --muted:#7a8078; --line:#e6e3dc;
+    --shadow:0 1px 2px rgba(30,40,30,.05),0 6px 20px rgba(30,40,30,.06);
+    --r:16px;
+  }
+  [data-theme="indigo"]{ --accent:#4f46e5; --accent-ink:#ffffff; --accent-soft:#e9e8fb; --accent-soft-ink:#3b35b0; }
+  [data-theme="terracota"]{ --accent:#d2663f; --accent-ink:#ffffff; --accent-soft:#f8e4d8; --accent-soft-ink:#9a4a28; }
+  [data-mode="dark"]{
+    --bg:#15171c; --card:#1f2228; --bar:rgba(21,23,28,.9); --field:#262a31;
+    --ink:#eef2f0; --muted:#9aa2a0; --line:#2b2f37; --green:#2dd4a7;
+    --accent:#2dd4a7; --accent-ink:#0d2b22; --accent-soft:#1e2a24; --accent-soft-ink:#8fe3b8;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.35);
+  }
+  [data-mode="dark"][data-theme="indigo"]{ --accent:#8b83ff; --accent-ink:#141225; --accent-soft:#232140; --accent-soft-ink:#c4bfff; --green:#8b83ff; }
+  [data-mode="dark"][data-theme="terracota"]{ --accent:#e8926a; --accent-ink:#2a1109; --accent-soft:#33211a; --accent-soft-ink:#f0b99c; --green:#e8926a; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    font-size:16px;-webkit-font-smoothing:antialiased}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .top{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(10px);
+    padding:calc(env(safe-area-inset-top) + 12px) 16px 10px;border-bottom:1px solid var(--line)}
+  .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;max-width:620px;margin:0 auto}
+  .top h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+  .sync{font-size:12px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .dot.load{background:var(--accent);animation:p 1s infinite}
+  .dot.off{background:#c0392b}
+  @keyframes p{50%{opacity:.3}}
+  .topbtns{display:flex;gap:6px;flex:none}
+  main{padding:14px 16px 20px;max-width:620px;margin:0 auto}
+  .view{display:none}.view.on{display:block;animation:f .2s ease}
+  @keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  input,select,textarea,button{font:inherit;color:inherit}
+  input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;
+    background:var(--field);outline:none}
+  input:focus,select,textarea:focus{border-color:var(--accent)}
+  select{appearance:none;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa2a0' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 13px center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:12px;
+    padding:12px 15px;font-weight:600;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+  .btn{transition:transform .08s ease, filter .15s ease}
+  .btn:active{transform:scale(.96)}
+  .chip{transition:background .15s, color .15s, border-color .15s}
+  .qbtn:active{transform:scale(.88)}
+  .iconbtn:active{transform:scale(.85)}
+  .sug{transition:background .12s}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn.sm{padding:8px 11px;font-size:14px;border-radius:10px}
+  .btn.wide{width:100%}
+  .addbar{display:grid;grid-template-columns:1fr 58px 64px;gap:8px;margin-bottom:8px}
+  .addbar2{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:16px}
+  .cat{margin:18px 0 8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:none}
+  .check{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--field);
+    display:grid;place-items:center;cursor:pointer;transition:.15s}
+  .item.done .check{background:var(--green);border-color:var(--green)}
+  .check svg{opacity:0}.item.done .check svg{opacity:1}
+  .it-main{flex:1;min-width:0}
+  .it-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .it-sub{font-size:13px;color:var(--muted)}
+  .item.done .it-name{text-decoration:line-through;color:var(--muted)}
+  .x{flex:none;color:var(--muted);background:none;border:none;font-size:20px;padding:4px 6px;cursor:pointer;line-height:1}
+  .qty{display:flex;align-items:center;gap:5px;flex:none}
+  .qbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+  .qnum{min-width:52px;text-align:center;font-size:12.5px;color:var(--muted);font-weight:600}
+  .iconbtn{flex:none;background:none;border:none;font-size:15px;padding:4px 4px;cursor:pointer;opacity:.33;filter:grayscale(1)}
+  .item.urg{box-shadow:inset 3px 0 0 #e0453a}
+  .item.urg .iconbtn{opacity:1;filter:none}
+  .urg-head{color:#e0453a}
+  .rec{padding:15px 16px;margin-bottom:12px}
+  .rec h3{margin:0 0 3px;font-size:17px;letter-spacing:-.01em}
+  .rec .meta{font-size:13px;color:var(--muted);margin-bottom:10px}
+  .rec-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .ing-chip{display:inline-block;font-size:12.5px;background:var(--accent-soft);color:var(--accent-soft-ink);
+    padding:3px 9px;border-radius:999px;margin:0 5px 5px 0}
+  .day{margin-bottom:14px}
+  .day h3{margin:0 0 7px;font-size:15px}
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  .slot{padding:11px 12px;min-height:60px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+  .slot .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+  .slot .val{font-weight:600;font-size:14px;line-height:1.2}
+  .slot.empty .val{color:var(--muted);font-weight:500}
+  .empty-state{text-align:center;color:var(--muted);padding:40px 20px}
+  .empty-state .big{font-size:40px;margin-bottom:8px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+    background:var(--bar);backdrop-filter:blur(12px);border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;padding:10px 4px 8px;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer}
+  nav button .ic{font-size:21px}
+  nav button.on{color:var(--accent)}
+  .ov{position:fixed;inset:0;z-index:50;background:rgba(40,30,20,.4);display:none;
+    align-items:flex-end;justify-content:center}
+  .ov.on{display:flex}
+  .sheet{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;
+    border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease}
+  @keyframes up{from{transform:translateY(30px)}to{transform:none}}
+  .sheet h2{margin:2px 0 14px;font-size:19px}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  .ingrow{display:grid;grid-template-columns:1fr 54px 56px 30px;gap:6px;margin-bottom:7px;align-items:center}
+  .ingrow .x{font-size:22px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .macro{display:inline-block;font-size:12px;font-weight:600;color:var(--accent-soft-ink);background:var(--accent-soft);
+    padding:3px 9px;border-radius:999px;margin-top:2px}
+  .rec .star{position:absolute;top:13px;right:14px;font-size:20px;background:none;border:none;cursor:pointer;line-height:1;opacity:.35}
+  .rec .star.on{opacity:1}
+  .rec{position:relative}
+  .filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+  .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .searchbar{position:relative;margin-bottom:10px}
+  .searchbar input{padding-left:38px}
+  .searchbar::before{content:"🔍";position:absolute;left:13px;top:11px;font-size:15px;opacity:.5}
+  .pv-item{display:flex;align-items:center;gap:11px;padding:11px 4px;border-bottom:1px solid var(--line)}
+  .pv-item:last-child{border-bottom:none}
+  .pv-item.have{opacity:.5}
+  .pv-cb{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);background:var(--field);
+    display:grid;place-items:center;cursor:pointer}
+  .pv-item.sel .pv-cb{background:var(--accent);border-color:var(--accent)}
+  .pv-cb svg{opacity:0}.pv-item.sel .pv-cb svg{opacity:1}
+  .pv-main{flex:1;min-width:0}
+  .pv-tag{font-size:11px;color:var(--muted)}
+  .menu-sum{font-size:13px;color:var(--muted);margin-top:4px}
+  .day-sum{font-size:12px;color:var(--muted);margin-left:6px;font-weight:500}
+  .gbars{display:flex;gap:10px;margin-top:8px}
+  .gbar{flex:1}
+  .gbar-lbl{font-size:11px;color:var(--muted);margin-bottom:3px}
+  .gbar-tr{height:6px;background:var(--line);border-radius:5px;overflow:hidden}
+  .gbar-fl{height:100%;border-radius:5px;transition:width .3s}
+  .budget-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:10px}
+  .chart-ttl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+  .mbars{display:flex;align-items:flex-end;gap:6px;height:92px;margin-bottom:6px}
+  .mb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .mb-bar{width:70%;background:var(--accent);border-radius:5px 5px 0 0;min-height:3px}
+  .mb-v{font-size:9.5px;color:var(--muted);margin-bottom:2px;white-space:nowrap}
+  .mb-l{font-size:10.5px;color:var(--muted);margin-top:3px}
+  .cbar{display:flex;align-items:center;gap:8px;margin:5px 0}
+  .cbar-l{font-size:12px;width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cbar-tr{flex:1;height:7px;background:var(--line);border-radius:5px;overflow:hidden}
+  .cbar-fl{height:100%;background:var(--accent);border-radius:5px}
+  .cbar-v{font-size:11.5px;color:var(--muted);width:56px;text-align:right}
+  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:500;
+    opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90%;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .undobar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;font-size:14px;font-weight:500;
+    display:flex;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:.25s;z-index:61;max-width:90%}
+  .undobar.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+  .undobar button{background:var(--accent);color:var(--accent-ink);border:none;border-radius:8px;padding:6px 12px;font-weight:600;font-size:13px;cursor:pointer}
+  .banner{background:var(--accent-soft);color:var(--accent-soft-ink);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+  #l-suggest{display:none;margin-top:-4px;margin-bottom:8px}
+  .sug{padding:11px 13px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:500}
+  .sug:last-child{border-bottom:none}
+  .sug:active{background:var(--accent-soft)}
+  .prod{display:flex;align-items:center;gap:11px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+  .prod:last-child{border-bottom:none}
+  .prod:active{background:var(--accent-soft)}
+  .prod .ph{flex:none;width:42px;height:42px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font-size:21px;overflow:hidden}
+  .prod .ph img{width:100%;height:100%;object-fit:cover}
+  .prod .pm{flex:1;min-width:0}
+  .prod .pn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prod .ps{font-size:12.5px;color:var(--muted)}
+  .prod .pp{flex:none;font-weight:700;font-size:14px;color:var(--accent-soft-ink)}
+</style>
+<script>(function(){try{var t=localStorage.getItem('lcr_theme')||'verde';var m=localStorage.getItem('lcr_mode')||'auto';var d=document.documentElement;if(t&&t!=='verde')d.setAttribute('data-theme',t);var dark=m==='dark'||(m==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(dark)d.setAttribute('data-mode','dark');}catch(e){}})();</script>
+</head>
+<body>
+<div class="top">
+  <div class="toprow">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <span style="color:var(--accent);display:flex;flex:none">
+        <svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M13 18h22l-1.7 20a3.2 3.2 0 0 1-3.2 3H17.9a3.2 3.2 0 0 1-3.2-3Z"/><path d="M18.5 18v-2.5a5.5 5.5 0 0 1 11 0V18"/><path d="M19 28.5l3.3 3.3L30 24"/></svg>
+      </span>
+      <div style="min-width:0">
+        <h1 id="ttl">Lista de la compra</h1>
+        <div class="sync"><span class="dot" id="dot"></span><span id="synctx">Conectando…</span></div>
+      </div>
+    </div>
+    <div class="topbtns">
+      <button class="btn ghost sm" id="who">👤</button>
+      <button class="btn ghost sm" id="invite" title="Invitar a tu pareja">👥</button>
+      <button class="btn ghost sm" id="cfg" title="Tema">🎨</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section class="view on" id="v-lista">
+    <div id="cfg-warn"></div>
+    <div id="restock"></div>
+    <div class="addbar">
+      <input id="l-nombre" placeholder="Añadir producto…" enterkeyhint="done" autocomplete="off">
+      <input id="l-cant" placeholder="Cant." inputmode="decimal">
+      <input id="l-unid" placeholder="ud.">
+    </div>
+    <datalist id="prod-list"></datalist>
+    <div class="addbar2">
+      <select id="l-cat"></select>
+      <button class="btn" id="l-add">Añadir</button>
+    </div>
+    <div id="l-suggest"></div>
+    <div id="lista-body"></div>
+    <div style="margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn ghost sm" id="l-scan">📷 Escanear</button>
+      <button class="btn ghost sm" id="l-ticket">🧾 Ticket</button>
+      <button class="btn ghost sm" id="l-gastos">💶 Gastos</button>
+      <button class="btn ghost sm" id="l-wa">📲 WhatsApp</button>
+      <button class="btn ghost sm" id="l-hab">⭐ Habituales</button>
+      <button class="btn ghost sm" id="l-desp">🧺 Despensa</button>
+      <button class="btn ghost sm" id="l-clear">Vaciar comprados</button>
+    </div>
+    <input type="file" accept="image/*" capture="environment" id="ticket-file" style="display:none">
+  </section>
+
+  <section class="view" id="v-recetas">
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn" id="r-new" style="flex:1">+ Nueva receta</button>
+      <button class="btn ghost sm" id="r-rand" title="Receta al azar">🎲</button>
+      <button class="btn ghost sm" id="r-seed" title="Cargar recetas Plan Fit">📥</button>
+    </div>
+    <div class="searchbar"><input id="r-search" placeholder="Buscar receta o ingrediente…" autocomplete="off"></div>
+    <div class="filters" id="r-filters"></div>
+    <div id="recetas-body"></div>
+  </section>
+
+  <section class="view" id="v-menu">
+    <div style="display:flex;gap:8px;margin-bottom:14px">
+      <button class="btn" id="m-gen" style="flex:1">🧾 Generar lista de la compra</button>
+      <button class="btn ghost sm" id="m-clear">Vaciar mi menú</button>
+    </div>
+    <div id="menu-body"></div>
+  </section>
+
+  <section class="view" id="v-prods">
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Todo lo que compráis (precio y súper). Toca uno para añadirlo a la lista.</p>
+    <div class="searchbar"><input id="prods-search" placeholder="Buscar producto…" autocomplete="off"></div>
+    <div class="filters" id="prods-filters"></div>
+    <div id="prods-list"></div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-v="lista"><span class="ic">🛒</span>Lista</button>
+  <button data-v="recetas"><span class="ic">📖</span>Recetas</button>
+  <button data-v="menu"><span class="ic">🗓️</span>Menú</button>
+  <button data-v="prods"><span class="ic">📦</span>Productos</button>
+</nav>
+
+<div class="ov" id="ov-rec">
+  <div class="sheet">
+    <h2 id="rec-title">Nueva receta</h2>
+    <div class="fld"><label>Nombre</label><input id="rec-nombre" placeholder="Ej. Lentejas"></div>
+    <div class="row2">
+      <div class="fld"><label>Tipo</label><select id="rec-grupo"></select></div>
+      <div class="fld"><label>Raciones</label><input id="rec-rac" type="number" inputmode="numeric" value="2" min="1"></div>
+    </div>
+    <div class="fld">
+      <label>Ingredientes</label>
+      <div id="rec-ings"></div>
+      <button class="btn ghost sm" id="rec-adding" style="margin-top:4px">+ Ingrediente</button>
+    </div>
+    <div class="fld"><label>Preparación (opcional)</label><textarea id="rec-pasos" rows="4" placeholder="Pasos…"></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn" id="rec-save" style="flex:1">Guardar</button>
+      <button class="btn ghost" id="rec-del" style="display:none">Eliminar</button>
+      <button class="btn ghost" id="rec-cancel">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-slot">
+  <div class="sheet">
+    <h2 id="slot-title">Asignar receta</h2>
+    <div class="fld" style="max-width:160px"><label>Raciones</label><input id="slot-rac" type="number" inputmode="numeric" min="1"></div>
+    <div id="slot-list"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn ghost" id="slot-remove" style="flex:1">Quitar del menú</button>
+      <button class="btn ghost" id="slot-cancel">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-gen">
+  <div class="sheet">
+    <h2>Lo que falta del menú</h2>
+    <p id="gen-hint" style="font-size:13px;color:var(--muted);margin:0 0 10px">Marca lo que quieres añadir. Lo que ya tienes en lista o despensa viene desmarcado.</p>
+    <div id="gen-list"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn" id="gen-add" style="flex:1">Añadir a la lista</button>
+      <button class="btn ghost" id="gen-cancel">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-desp">
+  <div class="sheet">
+    <h2>🧺 Despensa (ya tengo en casa)</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Lo que esté aquí no se añade al generar la compra del menú.</p>
+    <input id="desp-nombre" placeholder="Ej. Sal, aceite, leche…" list="prod-list" style="margin-bottom:8px">
+    <div class="addbar2" style="margin-bottom:12px">
+      <input type="date" id="desp-fecha" title="Caduca (opcional)">
+      <button class="btn" id="desp-add">Añadir</button>
+    </div>
+    <div id="desp-list"></div>
+    <div style="margin-top:14px"><button class="btn ghost wide" id="desp-cancel">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ov-name">
+  <div class="sheet">
+    <h2>¿Quién eres?</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Para saber quién añade y quién compra cada cosa. Solo tu nombre, sin registro.<br>💡 Luego añade la app a tu pantalla de inicio (Compartir → Añadir a pantalla de inicio).</p>
+    <input id="name-input" placeholder="Tu nombre" enterkeyhint="done">
+    <button class="btn wide" id="name-save" style="margin-top:12px">Guardar</button>
+  </div>
+</div>
+
+<div class="ov" id="ov-ticket">
+  <div class="sheet">
+    <h2>🧾 Ticket</h2>
+    <p id="ticket-meta" style="font-size:13px;color:var(--muted);margin:0 0 8px">Leyendo…</p>
+    <div style="margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:13px;color:var(--muted)">💶 Pagó:</span><span id="ticket-payer" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+    <div id="ticket-list"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn" id="ticket-apply" style="flex:1">Aplicar</button>
+      <button class="btn ghost" id="ticket-cancel">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-gastos">
+  <div class="sheet">
+    <h2>💶 Gastos</h2>
+    <div id="gastos-sum" class="menu-sum" style="margin-bottom:8px"></div>
+    <div id="gastos-budget"></div>
+    <div id="gastos-reparto"></div>
+    <div id="gastos-charts"></div>
+    <div style="display:flex;gap:8px;margin:12px 0"><button class="btn ghost sm" id="gasto-add">+ Gasto manual</button><button class="btn ghost sm" id="budget-set">🎯 Presupuesto</button></div>
+    <div id="gastos-list"></div>
+    <div style="margin-top:14px"><button class="btn ghost wide" id="gastos-close">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ov-prodimg">
+  <div class="sheet">
+    <h2>🖼️ Foto del producto</h2>
+    <p id="pi-name" style="font-size:13px;color:var(--muted);margin:0 0 10px">Elige la foto correcta (de Mercadona).</p>
+    <div id="pi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn ghost" id="pi-none" style="flex:1">Sin foto (icono)</button>
+      <button class="btn ghost" id="pi-close">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-gasto">
+  <div class="sheet">
+    <h2>+ Gasto manual</h2>
+    <div class="row2">
+      <div class="fld"><label>Importe (€)</label><input id="ga-importe" inputmode="decimal" placeholder="0,00"></div>
+      <div class="fld"><label>Dónde (opcional)</label><input id="ga-tienda" placeholder="Mercadona, bar…"></div>
+    </div>
+    <div class="fld"><label>¿Quién pagó?</label><div id="ga-payer" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+    <div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="ga-save" style="flex:1">Guardar</button><button class="btn ghost" id="ga-cancel">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="ov" id="ov-item">
+  <div class="sheet">
+    <h2>Editar producto</h2>
+    <div class="fld"><label>Nombre</label><input id="it-nombre" list="prod-list"></div>
+    <div class="row2">
+      <div class="fld"><label>Cantidad</label><input id="it-cant" inputmode="decimal"></div>
+      <div class="fld"><label>Unidad</label><input id="it-unid"></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>Categoría</label><select id="it-cat"></select></div>
+      <div class="fld"><label>Precio (€)</label><input id="it-precio" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <div class="fld"><label>Nota</label><input id="it-nota" placeholder="Marca, estante, detalle…"></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn" id="it-save" style="flex:1">Guardar</button>
+      <button class="btn ghost" id="it-cancel">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-scan">
+  <div class="sheet">
+    <h2>📷 Escanear producto</h2>
+    <div style="position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:50vh;margin-bottom:10px">
+      <video id="scan-video" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+    </div>
+    <p id="scan-status" style="font-size:13px;color:var(--muted);text-align:center;margin:0 0 10px">Apunta al código de barras…</p>
+    <button class="btn ghost wide" id="scan-close">Cerrar</button>
+  </div>
+</div>
+
+<div class="ov" id="ov-hab">
+  <div class="sheet">
+    <h2>⭐ Habituales</h2>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Tu compra de siempre. Guárdalos y añádelos todos de un toque.</p>
+    <div class="addbar"><input id="hab-nombre" placeholder="Producto" list="prod-list"><input id="hab-cant" placeholder="Cant." inputmode="decimal"><input id="hab-unid" placeholder="ud."></div>
+    <div class="addbar2"><select id="hab-cat"></select><button class="btn" id="hab-add">Guardar</button></div>
+    <div id="hab-list"></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn" id="hab-addall" style="flex:1">+ Añadir todos a la lista</button>
+      <button class="btn ghost" id="hab-close">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-cfg">
+  <div class="sheet">
+    <h2>🎨 Apariencia</h2>
+    <div class="fld"><label>Color</label><div id="cfg-themes" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+    <div class="fld"><label>Modo</label><div id="cfg-modes" style="display:flex;gap:8px"></div></div>
+    <div class="fld"><label>🎯 Objetivo diario (tu menú)</label>
+      <div style="display:flex;gap:8px"><input id="cfg-goal-kcal" inputmode="numeric" placeholder="kcal (ej. 2200)" style="flex:1"><input id="cfg-goal-p" inputmode="numeric" placeholder="prot g (ej. 150)" style="flex:1"></div></div>
+    <div class="fld"><label>🔔 Avisos</label><button class="btn ghost wide" id="cfg-notif">Activar avisos en este móvil</button><div id="cfg-notif-st" style="font-size:12px;color:var(--muted);margin-top:4px"></div></div>
+    <div class="fld"><label>Clave de Gemini (lector de tickets 🧾)</label><input id="cfg-ticket" placeholder="AIza… (de aistudio.google.com)"></div>
+    <button class="btn ghost wide" id="cfg-close" style="margin-top:6px">Cerrar</button>
+  </div>
+</div>
+
+<div class="undobar" id="undobar"><span class="undo-msg"></span><button id="undo-btn">Deshacer</button></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+/* ======= CONFIG FIREBASE (pega aquí tu firebaseConfig) ======= */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA39PkkQZXalAKrtH9EBwTFTIzdVJmshh0",
+  authDomain: "lista-compra-98dad.firebaseapp.com",
+  projectId: "lista-compra-98dad",
+  storageBucket: "lista-compra-98dad.firebasestorage.app",
+  messagingSenderId: "933810773659",
+  appId: "1:933810773659:web:e07341c90fbd332a36303e"
+};
+/* ============================================================= */
+
+var CATS = [
+  ['Frutas y verduras','🥬'],['Carne y pescado','🥩'],['Lácteos y huevos','🧀'],
+  ['Panadería','🍞'],['Despensa','🥫'],['Congelados','🧊'],
+  ['Bebidas','🥤'],['Limpieza y hogar','🧼'],['Otros','📦']
+];
+var CAT_EMOJI = {}; CATS.forEach(function(c){CAT_EMOJI[c[0]]=c[1];});
+var GRUPOS = [['Desayuno','🌅'],['Comida','🍽️'],['Cena','🌙'],['Snack','🍏'],['Otro','🍴']];
+var GRUPO_ORD = {}; GRUPOS.forEach(function(g,i){GRUPO_ORD[g[0]]=i;});
+var GRUPO_EMOJI = {}; GRUPOS.forEach(function(g){GRUPO_EMOJI[g[0]]=g[1];});
+var DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+var MOMENTOS=['Desayuno','Comida','Cena'];
+var MACROS = {"huevos":[78,6.5,0.6,5.5,"u"],"claras de huevo":[0.48,0.11,0.007,0.002,"ml"],"yogur proteico 0%":[0.63,0.1,0.04,0.002,"ml"],"queso sin lactosa":[3,0.25,0.02,0.22,"g"],"requeson":[0.97,0.12,0.03,0.04,"g"],"pechuga de pollo":[1.1,0.23,0,0.02,"g"],"pechuga de pavo":[1.05,0.22,0,0.01,"g"],"ternera picada magra o filete":[1.75,0.195,0,0.11,"g"],"lomo de cerdo":[1.3,0.21,0,0.05,"g"],"merluza":[0.85,0.18,0,0.02,"g"],"salmon":[2,0.2,0,0.13,"g"],"atun al natural (latas)":[100,23,0,1,"u"],"jamon york / pavo en lonchas":[1.05,0.19,0.01,0.03,"g"],"patata":[0.77,0.02,0.17,0.001,"g"],"boniato":[0.86,0.016,0.2,0.001,"g"],"arroz":[3.55,0.07,0.78,0.01,"g"],"pasta integral":[3.6,0.12,0.72,0.015,"g"],"avena":[3.8,0.13,0.6,0.07,"g"],"pan integral de molde":[80,3,13,1.2,"u"],"tortas de arroz":[28,0.6,5.8,0.2,"u"],"tortillas de maiz":[90,2,17,1.5,"u"],"fajitas integrales":[140,3.5,24,3,"u"],"fruta (piezas)":[90,1,20,0.3,"u"],"frutos rojos":[0.45,0.007,0.08,0.003,"g"],"aguacate":[1.6,0.02,0.09,0.15,"g"],"aove":[9,0,0,1,"ml"],"almendras":[6,0.21,0.04,0.53,"g"],"mantequilla de cacahuete":[6,0.25,0.1,0.5,"g"],"verdura (brocoli, calabacin, judias…)":[0.35,0.02,0.05,0.003,"g"],"ensalada (tomate, cebolla, lechuga)":[0.25,0.01,0.04,0.002,"g"],"tomate triturado":[0.25,0.01,0.04,0,"g"],"pudding proteico":[120,15,8,3,"u"],"salsas 0% (ketchup, bbq)":[10,0,2,0,"u"],"proteina en polvo (1 scoop = 30 g)":[120,24,2,1.5,"u"],"creatina monohidrato":[0,0,0,0,"u"],"tofu firme":[1.44,0.16,0.02,0.09,"g"],"lentejas cocidas (bote)":[0.95,0.09,0.12,0.005,"g"],"garbanzos cocidos (bote)":[1.2,0.08,0.15,0.02,"g"],"quinoa":[3.6,0.14,0.64,0.06,"g"]};
+var SEED_RECETAS = [
+ {
+  "nombre": "Tortilla y tostadas",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Huevos",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Claras de huevo",
+    "cantidad": 150,
+    "unidad": "ml",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Pan integral de molde",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Aguacate",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   }
+  ],
+  "pasos": "(Sartén)\nBate los huevos con las claras y salpimenta.\nCuaja en sartén antiadherente a fuego medio, 3-4 min sin dejar que se seque.\nTuesta el pan y añade el aguacate en láminas.",
+  "grupo": "Desayuno"
+ },
+ {
+  "nombre": "Porridge de avena",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Avena",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Claras de huevo",
+    "cantidad": 150,
+    "unidad": "ml",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Fruta (piezas)",
+    "cantidad": 1,
+    "unidad": "ud",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Mantequilla de cacahuete",
+    "cantidad": 15,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Microondas)\nMezcla la avena con las claras y un chorro de agua en un bol grande.\nMicroondas 2 min; remueve a mitad para que no rebose.\nAñade la fruta troceada y la mantequilla de cacahuete por encima.",
+  "grupo": "Desayuno"
+ },
+ {
+  "nombre": "Yogur con fruta y tortas",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Yogur proteico 0%",
+    "cantidad": 150,
+    "unidad": "ml",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Frutos rojos",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Tortas de arroz",
+    "cantidad": 3,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Almendras",
+    "cantidad": 20,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nPon el yogur en un bol con los frutos rojos.\nAñade las almendras troceadas.\nAcompaña con las tortas de arroz.",
+  "grupo": "Desayuno"
+ },
+ {
+  "nombre": "Tortas con jamón y aguacate",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Jamón york / pavo en lonchas",
+    "cantidad": 80,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Tortas de arroz",
+    "cantidad": 3,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Aguacate",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Fruta (piezas)",
+    "cantidad": 1,
+    "unidad": "ud",
+    "categoria": "Frutas y verduras"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nMachaca el aguacate y úntalo en las tortas de arroz.\nReparte el jamón encima.\nDe postre, la fruta.",
+  "grupo": "Desayuno"
+ },
+ {
+  "nombre": "Revuelto de tofu",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Tofu firme",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Pan integral de molde",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Aguacate",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Tomate triturado",
+    "cantidad": 80,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sartén)\nDesmiga el tofu con las manos y saltéalo 4-5 min con cúrcuma y sal.\nAñade el tomate triturado y deja 2 min más.\nSirve con el pan tostada y el aguacate.",
+  "grupo": "Desayuno"
+ },
+ {
+  "nombre": "Tostadas con huevo y tomate",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Huevos",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Claras de huevo",
+    "cantidad": 150,
+    "unidad": "ml",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Pan integral de molde",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Tomate triturado",
+    "cantidad": 100,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sartén)\nTuesta el pan y cúbrelo con el tomate triturado y el AOVE.\nHaz los huevos y las claras a la plancha.\nMóntalo encima y salpimenta.",
+  "grupo": "Desayuno"
+ },
+ {
+  "nombre": "Requesón con avena y fruta",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Requesón",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Avena",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Fruta (piezas)",
+    "cantidad": 1,
+    "unidad": "ud",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Almendras",
+    "cantidad": 20,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nMezcla el requesón con la avena y canela.\nAñade la fruta troceada y las almendras.\nMejor si lo dejas en la nevera desde la noche anterior.",
+  "grupo": "Desayuno"
+ },
+ {
+  "nombre": "Batido y tortas de arroz",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Yogur proteico 0%",
+    "cantidad": 150,
+    "unidad": "ml",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Frutos rojos",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Tortas de arroz",
+    "cantidad": 3,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Mantequilla de cacahuete",
+    "cantidad": 15,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nBate el yogur con los frutos rojos y hielo.\nUnta la mantequilla de cacahuete en las tortas de arroz.\nTómalo junto.",
+  "grupo": "Desayuno"
+ },
+ {
+  "nombre": "Pollo al horno con patata",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Pechuga de pollo",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Patata",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Horno)\nHorno a 200°. Trocea la patata y alíñala con el AOVE y especias.\nA los 15 min añade el pollo salpimentado.\nHornea 12-15 min más; cuece la verdura al vapor aparte.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Arroz con ternera y verdura",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Ternera picada magra o filete",
+    "cantidad": 130,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Arroz",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Olla)\nCuece el arroz con el doble de agua y sal.\nSaltea la verdura con el AOVE 4 min y añade la ternera hasta que dore.\nMezcla todo y rectifica de sal.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Tortillas de maíz rellenas",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Pechuga de pavo",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Tortillas de maíz",
+    "cantidad": 3,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Ensalada (tomate, cebolla, lechuga)",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Aguacate",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   }
+  ],
+  "pasos": "(Sartén)\nCorta el pavo en tiras y hazlo a la plancha con pimentón.\nCalienta las tortillas de maíz 20 s por lado.\nRellena con el pavo, la ensalada y el aguacate.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Pasta con atún y tomate",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Atún al natural (latas)",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Pasta integral",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Tomate triturado",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Olla)\nCuece la pasta al dente.\nCalienta el tomate triturado con ajo y el AOVE, añade el atún escurrido.\nMezcla con la pasta y orégano.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Pollo y patata al airfryer",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Pechuga de pollo",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Patata",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Airfryer)\nAirfryer a 190°. la patata en bastones con el AOVE, 8 min.\nAñade el pollo en tiras especiado y 10 min más, agitando a mitad.\nla verdura al vapor o en los últimos 5 min.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Lentejas con arroz y tofu",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Lentejas cocidas (bote)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Tofu firme",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Arroz",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Olla)\nCuece el arroz.\nDora el tofu en dados con el AOVE y sofríe la verdura.\nAñade las lentejas escurridas y un poco de caldo, 8 min.\nSirve con el arroz.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Garbanzos con pollo y quinoa",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Garbanzos cocidos (bote)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Pechuga de pollo",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Quinoa",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Olla)\nEnjuaga la quinoa y cuécela 15 min con el doble de agua.\nSaltea el pollo en tiras con la verdura y el AOVE.\nAñade los garbanzos escurridos, 5 min.\nMezcla con la quinoa.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Quinoa con pavo y verduras",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Pechuga de pavo",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Quinoa",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Olla)\nCuece la quinoa 15 min.\nSaltea el pavo en tiras con el AOVE y especias.\nAñade la verdura 4 min y mezcla.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Arroz con atún y verduras",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Atún al natural (latas)",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Arroz",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Olla)\nCuece el arroz.\nSaltea la verdura con el AOVE y ajo.\nAñade el atún escurrido al final y mezcla.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Salmón con quinoa",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Salmón",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Quinoa",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Horno)\nEnjuaga la quinoa y cuécela 15 min con el doble de agua.\nel salmón al horno 190°, 12-14 min con limón.\nSaltea la verdura con el AOVE.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Garbanzos con huevo y patata",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Garbanzos cocidos (bote)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Huevos",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Requesón",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Patata",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   }
+  ],
+  "pasos": "(Olla)\nCuece la patata en cubos y los huevos 9 min.\nSaltea la verdura con el AOVE y añade los garbanzos escurridos.\nMezcla, corona con el huevo partido y el requesón aparte.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Ternera con boniato al airfryer",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Ternera picada magra o filete",
+    "cantidad": 130,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Boniato",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Ensalada (tomate, cebolla, lechuga)",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Airfryer)\nAirfryer 190°: el boniato en dados con el AOVE, 12 min.\nla ternera a la plancha 2-3 min por lado.\nAcompaña con la ensalada.",
+  "grupo": "Comida"
+ },
+ {
+  "nombre": "Merluza con boniato",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Merluza",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Boniato",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Horno)\nHorno 190°. el boniato en rodajas con el AOVE, 20 min.\nAñade la merluza con ajo y limón, 10-12 min.\nla verdura al vapor.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Burger de ternera y ensalada",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Ternera picada magra o filete",
+    "cantidad": 130,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Pan integral de molde",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Ensalada (tomate, cebolla, lechuga)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Salsas 0% (ketchup, BBQ)",
+    "cantidad": 1,
+    "unidad": "ud",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sartén)\nForma la burger con la ternera, sal y pimienta.\nPlancha fuerte 2-3 min por lado.\nMonta con el pan, la ensalada y la salsa.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Fajitas de pollo",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Pechuga de pollo",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Fajitas integrales",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Queso sin lactosa",
+    "cantidad": 30,
+    "unidad": "g",
+    "categoria": "Lácteos y huevos"
+   }
+  ],
+  "pasos": "(Sartén)\nSaltea el pollo en tiras con la verdura y especias tex-mex.\nCalienta las fajitas.\nRellena y añade el queso.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Salmón con patata al airfryer",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Salmón",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Patata",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Ensalada (tomate, cebolla, lechuga)",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   }
+  ],
+  "pasos": "(Airfryer)\nAirfryer 190°: la patata en gajos, 12 min.\nAñade el salmón y 8-9 min más.\nSirve con la ensalada y limón.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Revuelto con requesón",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Huevos",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Requesón",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Pan integral de molde",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Aguacate",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   }
+  ],
+  "pasos": "(Sartén)\nBate los huevos y cuájalo removiendo, que quede jugoso.\nRetira del fuego y mezcla el requesón.\nSirve con el pan y el aguacate.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Tofu salteado con arroz",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Tofu firme",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Arroz",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sartén)\nCuece el arroz.\nDora el tofu en dados con el AOVE hasta que quede crujiente.\nAñade la verdura y salsa de soja; mezcla con el arroz.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Pavo a la plancha con patata",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Pechuga de pavo",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Patata",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sartén)\nCuece o microondas la patata 6 min.\nel pavo a la plancha con el AOVE, 3 min por lado.\nSaltea la verdura en la misma sartén.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Ensalada de garbanzos y atún",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Garbanzos cocidos (bote)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Atún al natural (latas)",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Pan integral de molde",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Ensalada (tomate, cebolla, lechuga)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nEscurre los garbanzos y el atún.\nPica la ensalada y mézclalo todo con el AOVE y limón.\nAcompaña con el pan tostada.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Bowl de quinoa y pollo",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Pechuga de pollo",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Quinoa",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Verdura (brócoli, calabacín, judías…)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Aguacate",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   }
+  ],
+  "pasos": "(Olla)\nCuece la quinoa 15 min.\nHaz el pollo a la plancha y trocéalo.\nMonta el bowl con la verdura y el aguacate en láminas.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Lentejas con verduras y huevo",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Lentejas cocidas (bote)",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Huevos",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Tofu firme",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Arroz",
+    "cantidad": 70,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Olla)\nCuece el arroz y los huevos 9 min.\nSofríe el tofu en dados con el AOVE.\nAñade las lentejas con un poco de caldo, 8 min.\nSirve con el arroz y el huevo partido.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Tortilla de patata",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Huevos",
+    "cantidad": 2,
+    "unidad": "ud",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Claras de huevo",
+    "cantidad": 150,
+    "unidad": "ml",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Patata",
+    "cantidad": 200,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "AOVE",
+    "cantidad": 10,
+    "unidad": "ml",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sartén)\nCorta la patata fina y hazla en el AOVE a fuego suave, 12 min.\nBate los huevos con las claras, mezcla y cuaja 3 min por lado.\nReposa 5 min antes de cortar.",
+  "grupo": "Cena"
+ },
+ {
+  "nombre": "Yogur con fruta y frutos secos",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Yogur proteico 0%",
+    "cantidad": 150,
+    "unidad": "ml",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Fruta (piezas)",
+    "cantidad": 1,
+    "unidad": "ud",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Almendras",
+    "cantidad": 20,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nMezcla el yogur con la fruta troceada.\nAñade las almendras.",
+  "grupo": "Snack"
+ },
+ {
+  "nombre": "Tortas con jamón",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Jamón york / pavo en lonchas",
+    "cantidad": 80,
+    "unidad": "g",
+    "categoria": "Carne y pescado"
+   },
+   {
+    "nombre": "Tortas de arroz",
+    "cantidad": 3,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Aguacate",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nUnta el aguacate en las tortas de arroz.\nReparte el jamón encima.",
+  "grupo": "Snack"
+ },
+ {
+  "nombre": "Requesón con avena",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Requesón",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Avena",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Mantequilla de cacahuete",
+    "cantidad": 15,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nMezcla el requesón, la avena y la mantequilla de cacahuete.\nCanela por encima.",
+  "grupo": "Snack"
+ },
+ {
+  "nombre": "Batido de frutos rojos",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Yogur proteico 0%",
+    "cantidad": 150,
+    "unidad": "ml",
+    "categoria": "Lácteos y huevos"
+   },
+   {
+    "nombre": "Frutos rojos",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Tortas de arroz",
+    "cantidad": 3,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Mantequilla de cacahuete",
+    "cantidad": 15,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nBate el yogur con los frutos rojos.\nAcompaña con las tortas de arroz y la mantequilla de cacahuete.",
+  "grupo": "Snack"
+ },
+ {
+  "nombre": "Tortas con aguacate y tomate",
+  "raciones": 1,
+  "ingredientes": [
+   {
+    "nombre": "Tofu firme",
+    "cantidad": 150,
+    "unidad": "g",
+    "categoria": "Despensa"
+   },
+   {
+    "nombre": "Tortas de arroz",
+    "cantidad": 3,
+    "unidad": "ud",
+    "categoria": "Panadería"
+   },
+   {
+    "nombre": "Aguacate",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Frutas y verduras"
+   },
+   {
+    "nombre": "Tomate triturado",
+    "cantidad": 60,
+    "unidad": "g",
+    "categoria": "Despensa"
+   }
+  ],
+  "pasos": "(Sin cocinar)\nMarca el tofu en la sartén o tómalo firme en dados.\nUnta el aguacate y el tomate triturado en las tortas de arroz.\nAñade el tofu.",
+  "grupo": "Snack"
+ }
+];
+
+function normStr(s){return String(s==null?'':s).toLowerCase().trim().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var toastT;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2600);}
+function setStatus(txt,cls){ $('dot').className='dot'+(cls?(' '+cls):''); $('synctx').textContent=txt; }
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p||12); }catch(e){} }
+function confetti(){
+  var em=['🎉','✨','🛒','🥳','🎊','🥦'];
+  for(var i=0;i<16;i++){ (function(){
+    var s=document.createElement('span'); s.textContent=em[Math.floor(Math.random()*em.length)];
+    s.style.cssText='position:fixed;left:'+(Math.random()*100)+'vw;top:-30px;font-size:'+(18+Math.random()*16)+'px;z-index:70;pointer-events:none;transition:transform 1.5s cubic-bezier(.3,.7,.4,1),opacity 1.5s;';
+    document.body.appendChild(s);
+    requestAnimationFrame(function(){ s.style.transform='translateY('+(92+Math.random()*8)+'vh) rotate('+(Math.random()*540-270)+'deg)'; s.style.opacity='0'; });
+    setTimeout(function(){ s.remove(); },1700);
+  })(); }
+}
+function celebrate(){ toast('🎉 ¡Compra completa!'); buzz([18,40,18]); confetti(); }
+var undoFn=null, undoT2=null;
+function showUndo(msg, fn){ undoFn=fn; var u=$('undobar'); u.querySelector('.undo-msg').textContent=msg; u.classList.add('on'); clearTimeout(undoT2); undoT2=setTimeout(function(){ u.classList.remove('on'); undoFn=null; }, 6000); }
+function stripId(o){ var d={}; Object.keys(o||{}).forEach(function(k){ if(k!=='id'&&k!=='_row') d[k]=o[k]; }); return d; }
+
+function macrosDeIngs(ings){
+  var t={kcal:0,p:0,c:0,g:0,hay:false};
+  (ings||[]).forEach(function(ing){
+    var m=MACROS[normStr(ing.nombre)]; if(!m) return;
+    var q=parseFloat(String(ing.cantidad).replace(',','.')); if(isNaN(q)) q=0;
+    t.kcal+=m[0]*q; t.p+=m[1]*q; t.c+=m[2]*q; t.g+=m[3]*q; t.hay=true;
+  });
+  t.kcal=Math.round(t.kcal); t.p=Math.round(t.p); t.c=Math.round(t.c); t.g=Math.round(t.g);
+  return t;
+}
+function macroBadge(ings){ var m=macrosDeIngs(ings); if(!m.hay) return ''; return '<span class="macro">🔥 '+m.kcal+' kcal · 💪 '+m.p+'g P</span>'; }
+
+var S = {lista:[],recetas:[],menu:[],favs:[],despensa:[],staples:[],compras:[],productos:[],settings:{}};
+var slotCtx = null, recQuery='', recFilter='all', editingRec=null, genItems=[], menuUser=null;
+var USER = localStorage.getItem('lcr_user')||'';
+
+/* ===== tema ===== */
+var THEMES=[['verde','Verde','#1f9d55'],['indigo','Índigo','#4f46e5'],['terracota','Terracota','#d2663f']];
+var cfg={theme:localStorage.getItem('lcr_theme')||'verde', mode:localStorage.getItem('lcr_mode')||'auto'};
+function systemDark(){ return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
+function applyTheme(){
+  var el=document.documentElement;
+  if(cfg.theme && cfg.theme!=='verde') el.setAttribute('data-theme',cfg.theme); else el.removeAttribute('data-theme');
+  var dark = cfg.mode==='dark' || (cfg.mode==='auto' && systemDark());
+  if(dark) el.setAttribute('data-mode','dark'); else el.removeAttribute('data-mode');
+  var tc=document.querySelector('meta[name="theme-color"]'); if(tc) tc.setAttribute('content', dark?'#15171c':'#f7f6f2');
+}
+applyTheme();
+if(window.matchMedia){ try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if(cfg.mode==='auto') applyTheme(); }); }catch(e){} }
+function renderCfg(){
+  $('cfg-themes').innerHTML=THEMES.map(function(t){
+    return '<button class="chip'+(cfg.theme===t[0]?' on':'')+'" data-theme="'+t[0]+'" style="display:flex;align-items:center;gap:7px"><span style="width:14px;height:14px;border-radius:50%;background:'+t[2]+'"></span>'+t[1]+'</button>';
+  }).join('');
+  var modes=[['auto','Auto'],['light','Claro'],['dark','Oscuro']];
+  $('cfg-modes').innerHTML=modes.map(function(m){return '<button class="chip'+(cfg.mode===m[0]?' on':'')+'" data-mode="'+m[0]+'">'+m[1]+'</button>';}).join('');
+}
+
+/* ================= FIREBASE / DATOS ================= */
+var db=null, HID=null, ready=false;
+function getHid(){
+  var m=(location.hash||'').match(/h=([A-Za-z0-9_-]+)/);
+  if(m){ localStorage.setItem('lcr_hid',m[1]); return m[1]; }
+  var saved=localStorage.getItem('lcr_hid');
+  if(saved){ if(location.hash.indexOf('h=')<0) location.hash='h='+saved; return saved; }
+  var id=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,6);
+  localStorage.setItem('lcr_hid',id); location.hash='h='+id; return id;
+}
+function hcol(name){ return db.collection('households').doc(HID).collection(name); }
+
+function initFirebase(){
+  if(!FIREBASE_CONFIG.apiKey){
+    $('cfg-warn').innerHTML='<div class="banner">⚙️ Falta configurar Firebase. Pega tu <b>firebaseConfig</b> en el código y vuelve a publicar.</div>';
+    setStatus('Sin configurar','off'); return;
+  }
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db=firebase.firestore();
+  try{ db.enablePersistence({synchronizeTabs:true}).catch(function(){}); }catch(e){}
+  HID=getHid();
+  // login anónimo opcional (si está activado); no bloquea nada
+  try{ if(firebase.auth) firebase.auth().signInAnonymously().catch(function(){}); }catch(e){}
+  if(!ready){ ready=true; startListeners(); }
+}
+function mapDocs(s){ return s.docs.map(function(d){ var o=d.data()||{}; o.id=d.id; return o; }); }
+function startListeners(){
+  setStatus('Sincronizado','');
+  hcol('items').onSnapshot(function(s){ S.lista=mapDocs(s); afterData(); }, errSnap);
+  hcol('recipes').onSnapshot(function(s){ S.recetas=mapDocs(s); S.favs=S.recetas.filter(function(r){return r.fav;}).map(function(r){return r.id;}); maybeSeed(); afterData(); }, errSnap);
+  hcol('menu').onSnapshot(function(s){ S.menu=mapDocs(s); afterData(); }, errSnap);
+  hcol('pantry').onSnapshot(function(s){ S.despensa=mapDocs(s); afterData(); }, errSnap);
+  hcol('staples').onSnapshot(function(s){ S.staples=mapDocs(s); afterData(); }, errSnap);
+  hcol('compras').onSnapshot(function(s){ S.compras=mapDocs(s); afterData(); }, errSnap);
+  hcol('productos').onSnapshot(function(s){ S.productos=mapDocs(s); afterData(); }, errSnap);
+  db.collection('households').doc(HID).collection('settings').doc('app').onSnapshot(function(d){ S.settings=(d&&d.data())||{}; afterData(); }, errSnap);
+}
+function fbSetBudget(v){ return db.collection('households').doc(HID).collection('settings').doc('app').set({budget:v}, {merge:true}); }
+function errSnap(e){ setStatus('Sin conexión','off'); }
+function afterData(){
+  if(navigator.onLine!==false) setStatus('Sincronizado','');
+  render();
+  notifyNew();
+  try{ localStorage.setItem('lcr_state',JSON.stringify(S)); }catch(e){}
+}
+function pushNotif(title, body){
+  try{
+    if(window.Notification && Notification.permission==='granted'){
+      if(navigator.serviceWorker && navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(function(reg){ reg.showNotification(title,{body:body,icon:'./icon-192.png',badge:'./icon-192.png',tag:'lcr',vibrate:[80,40,80]}); }).catch(function(){ try{ new Notification(title,{body:body,icon:'./icon-192.png'}); }catch(e){} });
+      } else { try{ new Notification(title,{body:body,icon:'./icon-192.png'}); }catch(e){} }
+    }
+  }catch(e){}
+  toast(title); buzz(16);
+}
+function notifyNew(){
+  var seenRaw=localStorage.getItem('lcr_seen_ts');
+  if(seenRaw==null){ localStorage.setItem('lcr_seen_ts', String(Date.now())); return; } // baseline primera carga
+  var seen=parseInt(seenRaw)||0, maxTs=seen;
+  var evs=[];
+  S.lista.forEach(function(i){ var t=i.creado||0; if(t>seen && (i.addedBy||'')!==(USER||'') && i.addedBy && !i.comprado){ evs.push({urg:!!i.urgente, who:i.addedBy, name:i.nombre, t:t}); if(t>maxTs)maxTs=t; } });
+  (S.compras||[]).forEach(function(c){ var t=c.creado||0; if(t>seen && (c.by||'')!==(USER||'') && c.by && c.tipo!=='saldo'){ evs.push({compra:true, who:c.by, total:c.total, t:t}); if(t>maxTs)maxTs=t; } });
+  if(!evs.length) return;
+  localStorage.setItem('lcr_seen_ts', String(maxTs));
+  var compra=evs.filter(function(e){return e.compra;})[0];
+  if(compra){ pushNotif('🧾 '+esc0(compra.who)+' terminó la compra', eur(compra.total)+' €'); }
+  var urg=evs.filter(function(e){return e.urg;});
+  var adds=evs.filter(function(e){return !e.compra;});
+  if(urg.length){ pushNotif('⚡ '+esc0(urg[0].who)+' marcó urgente', urg.map(function(e){return e.name;}).slice(0,3).join(', ')); }
+  else if(adds.length){ var who=adds[0].who; pushNotif('🛒 '+esc0(who)+' añadió a la lista', adds.map(function(e){return e.name;}).slice(0,3).join(', ')+(adds.length>3?' +'+(adds.length-3):'')); }
+}
+function esc0(s){ return String(s||'').replace(/[<>&]/g,''); }
+function maybeSeed(){
+  if(S.recetas.length) return;
+  if(localStorage.getItem('lcr_seeded_'+HID)) return;
+  localStorage.setItem('lcr_seeded_'+HID,'1');
+  fbSeed();
+}
+function fbSeed(){
+  var b=db.batch();
+  SEED_RECETAS.forEach(function(r){
+    var ref=hcol('recipes').doc();
+    b.set(ref,{nombre:r.nombre,grupo:r.grupo||'',raciones:r.raciones||1,ingredientes:r.ingredientes||[],pasos:r.pasos||'',fav:false,creado:Date.now()});
+  });
+  return b.commit();
+}
+
+/* mutaciones */
+function fbAddItem(it){ fbSaveProducto(it); return hcol('items').add({nombre:it.nombre,cantidad:it.cantidad||'',unidad:it.unidad||'',categoria:it.categoria||'Otros',precio:it.precio||'',comprado:false,addedBy:USER||'',boughtBy:'',creado:Date.now()}); }
+function fbSaveProducto(it){
+  if(!db||!it||!it.nombre) return Promise.resolve();
+  var ex=(S.productos||[]).filter(function(p){return normStr(p.nombre)===normStr(it.nombre);})[0];
+  var now=Date.now();
+  if(ex){
+    var upd={};
+    if(it.categoria && it.categoria!=='Otros' && it.categoria!==ex.categoria) upd.categoria=it.categoria;
+    if(it.precio!=null && it.precio!=='' && String(it.precio)!==String(ex.precio)) upd.precio=String(it.precio);
+    if(it.tienda && it.tienda!==ex.tienda) upd.tienda=it.tienda;
+    if(it.barcode && !ex.barcode) upd.barcode=it.barcode;
+    if(it.img && !ex.img) upd.img=it.img;
+    if(it.bought){ upd.lastBought=now; upd.veces=(Number(ex.veces)||0)+1;
+      var pb=parseFloat(String(it.precio).replace(',','.')); if(!isNaN(pb)){ upd.pSum=(Number(ex.pSum)||0)+pb; upd.pN=(Number(ex.pN)||0)+1; } }
+    if(Object.keys(upd).length) return hcol('productos').doc(ex.id).update(upd);
+    return Promise.resolve();
+  }
+  var data={nombre:it.nombre, categoria:it.categoria||'Otros', creado:now};
+  if(it.precio!=null && it.precio!=='') data.precio=String(it.precio);
+  if(it.tienda) data.tienda=it.tienda;
+  if(it.barcode) data.barcode=it.barcode;
+  if(it.img) data.img=it.img;
+  if(it.bought){ data.lastBought=now; data.veces=1; var pb0=parseFloat(String(it.precio).replace(',','.')); if(!isNaN(pb0)){ data.pSum=pb0; data.pN=1; } }
+  return hcol('productos').add(data);
+}
+function fbToggleItem(id,comprado){ return hcol('items').doc(id).update({comprado:!!comprado, boughtBy: comprado?(USER||''):''}); }
+function fbSetQty(id,q){ return hcol('items').doc(id).update({cantidad:q}); }
+function fbSetUrgente(id,v){ return hcol('items').doc(id).update({urgente:!!v}); }
+function stepQty(it,dir){
+  var n=parseFloat(String(it.cantidad).replace(',','.')); if(isNaN(n)) return;
+  var u=normStr(it.unidad); var step=(u==='g'||u==='ml')?50:1;
+  n=Math.max(0, Math.round((n+dir*step)*100)/100);
+  fbSetQty(it.id, String(n));
+}
+function fbDeleteItem(id){ return hcol('items').doc(id).delete(); }
+function fbClearComprados(){ var b=db.batch(); S.lista.filter(function(i){return i.comprado;}).forEach(function(i){ b.delete(hcol('items').doc(i.id)); }); return b.commit(); }
+function fbSaveRecipe(rec){ var data={nombre:rec.nombre,grupo:rec.grupo||'',raciones:Number(rec.raciones)||1,ingredientes:rec.ingredientes||[],pasos:rec.pasos||''};
+  if(rec.id){ return hcol('recipes').doc(rec.id).update(data); }
+  data.fav=false; data.creado=Date.now(); return hcol('recipes').add(data); }
+function fbDeleteRecipe(id){ var b=db.batch(); b.delete(hcol('recipes').doc(id));
+  S.menu.filter(function(m){return String(m.recetaId)===String(id);}).forEach(function(m){ b.delete(hcol('menu').doc(m.id)); }); return b.commit(); }
+function fbToggleFav(id){ var r=S.recetas.filter(function(x){return x.id===id;})[0]; return hcol('recipes').doc(id).update({fav: !(r&&r.fav)}); }
+function fbAddDespensa(n,cat,caduca){ if(S.despensa.some(function(x){return normStr(x.nombre)===normStr(n);})) return Promise.resolve(); return hcol('pantry').add({nombre:n,categoria:cat||'Otros',caduca:caduca||''}); }
+function diasHasta(fecha){ if(!fecha) return null; var d=new Date(fecha+'T00:00:00'); if(isNaN(d)) return null; var hoy=new Date(); hoy.setHours(0,0,0,0); return Math.round((d-hoy)/86400000); }
+function fbRemoveDespensa(nombre){ var d=S.despensa.filter(function(x){return normStr(x.nombre)===normStr(nombre);})[0]; return d?hcol('pantry').doc(d.id).delete():Promise.resolve(); }
+function fbSetMenu(dia,momento,recetaId,raciones){ var docId=normStr(USER||'yo')+'__'+dia+'__'+momento;
+  if(!recetaId){ return hcol('menu').doc(docId).delete(); }
+  return hcol('menu').doc(docId).set({user:USER||'', dia:dia,momento:momento,recetaId:recetaId,raciones:Number(raciones)||0}); }
+function fbClearMenu(){ var b=db.batch(); S.menu.filter(function(m){return (m.user||'')===(USER||'');}).forEach(function(m){ b.delete(hcol('menu').doc(m.id)); }); return b.commit(); }
+function fbAddItems(items){ var b=db.batch(); var pres={}; S.lista.forEach(function(i){pres[normStr(i.nombre)]=true;});
+  (items||[]).forEach(function(it){ if(!it.nombre||pres[normStr(it.nombre)]) return; var ref=hcol('items').doc();
+    b.set(ref,{nombre:it.nombre,cantidad:it.cantidad||'',unidad:it.unidad||'',categoria:it.categoria||'Otros',comprado:false,addedBy:USER||'',boughtBy:'',creado:Date.now()}); pres[normStr(it.nombre)]=true; });
+  return b.commit(); }
+
+/* cálculo del menú (cliente) */
+function aggMenu(){
+  var recById={}; S.recetas.forEach(function(r){recById[r.id]=r;});
+  var agg={};
+  S.menu.forEach(function(m){ var rec=recById[m.recetaId]; if(!rec)return; var factor=(m.raciones&&rec.raciones)?(m.raciones/rec.raciones):1;
+    (rec.ingredientes||[]).forEach(function(ing){ var nombre=ing.nombre||''; if(!nombre)return; var unidad=ing.unidad||'';
+      var key=normStr(nombre)+'|'+normStr(unidad); var qty=parseFloat(String(ing.cantidad).replace(',','.')); if(isNaN(qty))qty=null;
+      var add=(qty!=null)?qty*factor:null;
+      if(!agg[key]){agg[key]={nombre:nombre,cantidad:add,unidad:unidad,categoria:ing.categoria||'Otros'};}
+      else if(add!=null){agg[key].cantidad=(agg[key].cantidad||0)+add;} }); });
+  return agg;
+}
+function menuNeeds(){ var agg=aggMenu(); var enL={};S.lista.forEach(function(i){enL[normStr(i.nombre)]=true;}); var enD={};(S.despensa||[]).forEach(function(d){enD[normStr(d.nombre)]=true;});
+  return Object.keys(agg).map(function(k){var a=agg[k];return {nombre:a.nombre,cantidad:(a.cantidad!=null)?Math.round(a.cantidad*100)/100:'',unidad:a.unidad,categoria:a.categoria,enLista:!!enL[normStr(a.nombre)],enDespensa:!!enD[normStr(a.nombre)]};})
+    .sort(function(a,b){return a.categoria.localeCompare(b.categoria);}); }
+function addRecipeToList(recetaId,raciones){ var rec=S.recetas.filter(function(r){return String(r.id)===String(recetaId);})[0];
+  if(!rec) return Promise.resolve({added:[],skipped:[]});
+  var factor=(raciones&&rec.raciones)?(Number(raciones)/rec.raciones):1;
+  var enL={};S.lista.forEach(function(i){enL[normStr(i.nombre)]=true;});
+  var items=[],added=[],skipped=[];
+  (rec.ingredientes||[]).forEach(function(ing){ var nombre=ing.nombre||''; if(!nombre)return; if(enL[normStr(nombre)]){skipped.push(nombre);return;}
+    var qty=parseFloat(String(ing.cantidad).replace(',','.')); var cant=isNaN(qty)?'':Math.round(qty*factor*100)/100;
+    items.push({nombre:nombre,cantidad:cant,unidad:ing.unidad||'',categoria:ing.categoria||'Otros'}); enL[normStr(nombre)]=true; added.push(nombre); });
+  return fbAddItems(items).then(function(){return {added:added,skipped:skipped};}); }
+
+/* ================= RENDER ================= */
+function render(){ renderLista(); renderRecetas(); renderMenu(); renderDatalist(); renderDespensa(); renderStaples(); updateAlerts(); renderRestock(); if($('ov-gastos')&&$('ov-gastos').classList.contains('on')) renderGastos(); if($('v-prods')&&$('v-prods').classList.contains('on')) renderProds(); }
+function renderRestock(){
+  var el=$('restock'); if(!el) return;
+  var now=Date.now();
+  var pend={}; S.lista.forEach(function(i){ if(!i.comprado) pend[normStr(i.nombre)]=true; });
+  var sugg=[];
+  (S.productos||[]).forEach(function(p){
+    var v=Number(p.veces)||0; if(v<2 || !p.lastBought || !p.creado) return;
+    if(pend[normStr(p.nombre)]) return;
+    var interval=(p.lastBought-p.creado)/(v-1); if(interval<=0) return;
+    var since=now-p.lastBought;
+    if(since > interval*0.9) sugg.push({p:p, over:since/interval});
+  });
+  sugg.sort(function(a,b){return b.over-a.over;}); sugg=sugg.slice(0,6);
+  if(!sugg.length){ el.innerHTML=''; return; }
+  el.innerHTML='<div class="banner" style="margin-bottom:12px"><div style="margin-bottom:6px">🔁 <b>Toca reponer</b> (lo que sueles comprar):</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+
+    sugg.map(function(s){ return '<button class="chip" data-restock="'+s.p.id+'">'+esc(s.p.nombre)+' +</button>'; }).join('')+'</div></div>';
+}
+function updateAlerts(){
+  var w=$('cfg-warn'); if(!w) return;
+  var soon=(S.despensa||[]).filter(function(x){var dd=diasHasta(x.caduca); return dd!=null && dd<=2;});
+  w.innerHTML = soon.length ? '<div class="banner" id="exp-alert" style="cursor:pointer">⚠️ '+soon.length+' de la despensa caduca'+(soon.length>1?'n':'')+' pronto ('+soon.map(function(x){return esc(x.nombre);}).slice(0,3).join(', ')+'). Toca para ver.</div>' : '';
+  var a=$('exp-alert'); if(a) a.onclick=function(){ $('ov-desp').classList.add('on'); };
+}
+function renderLista(){
+  var body=$('lista-body');
+  if(!S.lista.length){ body.innerHTML='<div class="empty-state"><div class="big">🛒</div>Lista vacía.<br>Añade lo que falte en casa.</div>'; return; }
+  var pend=S.lista.filter(function(i){return !i.comprado;});
+  var done=S.lista.filter(function(i){return i.comprado;});
+  var html='';
+  var order={}; CATS.forEach(function(c,i){order[c[0]]=i;});
+  var urg=pend.filter(function(i){return i.urgente;});
+  if(urg.length){
+    html+='<div class="cat urg-head">⚡ Urgente ('+urg.length+')</div><div class="card">';
+    urg.forEach(function(it){ html+=itemHTML(it); });
+    html+='</div>';
+  }
+  var groups={};
+  pend.filter(function(i){return !i.urgente;}).forEach(function(it){var k=it.categoria||'Otros';(groups[k]=groups[k]||[]).push(it);});
+  Object.keys(groups).sort(function(a,b){return (order[a]==null?99:order[a])-(order[b]==null?99:order[b]);})
+    .forEach(function(cat){
+      html+='<div class="cat">'+(CAT_EMOJI[cat]||'📦')+' '+esc(cat)+'</div><div class="card">';
+      groups[cat].forEach(function(it){ html+=itemHTML(it); });
+      html+='</div>';
+    });
+  if(done.length){
+    html+='<div class="cat">✅ Comprado ('+done.length+')</div><div class="card">';
+    done.forEach(function(it){ html+=itemHTML(it); });
+    html+='</div>';
+  }
+  var tot=0,hayP=false;
+  S.lista.forEach(function(i){ var p=parseFloat(String(i.precio).replace(',','.')); if(!isNaN(p)){ tot+=p; hayP=true; } });
+  if(hayP) html+='<div class="menu-sum" style="text-align:right;margin-top:14px">💶 Total estimado: <b>'+(Math.round(tot*100)/100).toFixed(2).replace('.',',')+' €</b></div>';
+  body.innerHTML=html;
+  if(_prevPend>0 && pend.length===0 && done.length>0) celebrate();
+  _prevPend=pend.length;
+}
+var _prevPend=0;
+function itemHTML(it){
+  var qtyLabel=[it.cantidad,it.unidad].filter(Boolean).join(' ');
+  var qn=parseFloat(String(it.cantidad).replace(',','.'));
+  var hasNum=!isNaN(qn) && String(it.cantidad).trim()!=='';
+  var who = it.comprado ? (it.boughtBy?('✓ '+esc(it.boughtBy)):'') : (it.addedBy?('+ '+esc(it.addedBy)):'');
+  var precioN=parseFloat(String(it.precio).replace(',','.'));
+  var precio = (!isNaN(precioN)) ? ('💶 '+String(it.precio).replace('.',',')+' €') : '';
+  var subParts=[];
+  if(!hasNum && qtyLabel) subParts.push(esc(qtyLabel));
+  if(it.nota) subParts.push('📝 '+esc(it.nota));
+  if(precio) subParts.push(precio);
+  if(who) subParts.push(who);
+  var sub=subParts.join(' · ');
+  var stepper = (hasNum && !it.comprado) ?
+    '<div class="qty"><button class="qbtn" data-act="minus">−</button><span class="qnum">'+esc(qtyLabel)+'</span><button class="qbtn" data-act="plus">+</button></div>' :
+    (hasNum && it.comprado ? '<span class="qnum">'+esc(qtyLabel)+'</span>' : '');
+  return '<div class="item'+(it.comprado?' done':'')+(it.urgente?' urg':'')+'" data-id="'+it.id+'">'+
+    '<div class="check" data-act="toggle"><svg width="13" height="13" viewBox="0 0 13 13"><path d="M2 7l3 3 6-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'+
+    '<div class="it-main" data-act="editit" style="cursor:pointer"><div class="it-name">'+esc(it.nombre)+'</div>'+(sub?'<div class="it-sub">'+sub+'</div>':'')+'</div>'+
+    stepper +
+    '<button class="iconbtn" data-act="urg" title="Marcar urgente">⚡</button>'+
+    '<button class="x" data-act="del">×</button></div>';
+}
+function isFav(id){ return (S.favs||[]).indexOf(id)>-1; }
+function recCardHTML(r){
+  var chips=(r.ingredientes||[]).map(function(g){
+    var q=[g.cantidad,g.unidad].filter(function(x){return x!==''&&x!=null;}).join(' ');
+    return '<span class="ing-chip">'+esc(g.nombre)+(q?' · '+esc(q):'')+'</span>';
+  }).join('');
+  var mb=macroBadge(r.ingredientes);
+  return '<div class="card rec" data-id="'+r.id+'">'+
+    '<button class="star'+(isFav(r.id)?' on':'')+'" data-act="fav">'+(isFav(r.id)?'⭐':'☆')+'</button>'+
+    '<h3 style="padding-right:28px">'+esc(r.nombre)+'</h3>'+
+    '<div class="meta">'+r.raciones+' rac. · '+(r.ingredientes||[]).length+' ingredientes '+mb+'</div>'+
+    '<div>'+chips+'</div>'+
+    '<div class="rec-actions" style="margin-top:11px">'+
+      '<button class="btn sm" data-act="addlist">+ A la lista</button>'+
+      '<button class="btn ghost sm" data-act="edit">Editar</button>'+
+      '<button class="btn ghost sm" data-act="share" title="Compartir por WhatsApp">📲</button>'+
+    '</div></div>';
+}
+function recipeText(r){
+  var lines=['🍽️ *'+r.nombre+'*  ('+r.raciones+' rac.)'];
+  var m=macrosDeIngs(r.ingredientes); if(m.hay) lines.push('🔥 '+m.kcal+' kcal · 💪 '+m.p+'g proteína');
+  lines.push('','*Ingredientes:*');
+  (r.ingredientes||[]).forEach(function(g){ var q=[g.cantidad,g.unidad].filter(Boolean).join(' '); lines.push('• '+g.nombre+(q?' — '+q:'')); });
+  if(r.pasos){ lines.push('','*Preparación:*',r.pasos); }
+  return lines.join('\n');
+}
+function recMatch(r){
+  if(recFilter==='fav' && !isFav(r.id)) return false;
+  if(recFilter!=='all' && recFilter!=='fav' && (r.grupo||'Otro')!==recFilter) return false;
+  if(recQuery){ var q=normStr(recQuery);
+    var inName=normStr(r.nombre).indexOf(q)>-1;
+    var inIng=(r.ingredientes||[]).some(function(g){return normStr(g.nombre).indexOf(q)>-1;});
+    if(!inName && !inIng) return false; }
+  return true;
+}
+function renderFilters(){
+  var el=$('r-filters');
+  var opts=[['all','Todas'],['fav','⭐ Favoritas']].concat(GRUPOS.map(function(g){return [g[0],g[1]+' '+g[0]];}));
+  el.innerHTML=opts.map(function(o){return '<button class="chip'+(recFilter===o[0]?' on':'')+'" data-f="'+o[0]+'">'+esc(o[1])+'</button>';}).join('');
+}
+function renderRecetas(){
+  renderFilters();
+  var body=$('recetas-body');
+  if(!S.recetas.length){ body.innerHTML='<div class="empty-state"><div class="big">📖</div>Sin recetas todavía.<br>Crea una o pulsa 📥.</div>'; return; }
+  var list=S.recetas.filter(recMatch);
+  if(!list.length){ body.innerHTML='<div class="empty-state">Nada coincide con el filtro.</div>'; return; }
+  var groups={};
+  list.forEach(function(r){ var g=r.grupo||'Otro'; (groups[g]=groups[g]||[]).push(r); });
+  var keys=Object.keys(groups).sort(function(a,b){return (GRUPO_ORD[a]==null?99:GRUPO_ORD[a])-(GRUPO_ORD[b]==null?99:GRUPO_ORD[b]);});
+  body.innerHTML=keys.map(function(g){
+    return '<div class="cat">'+(GRUPO_EMOJI[g]||'🍴')+' '+esc(g)+' ('+groups[g].length+')</div>'+
+      groups[g].map(recCardHTML).join('');
+  }).join('');
+}
+function scaledMacros(rec, slotRac){
+  var factor=(slotRac&&rec.raciones)?(slotRac/rec.raciones):1;
+  var m=macrosDeIngs(rec.ingredientes);
+  return {kcal:Math.round(m.kcal*factor), p:Math.round(m.p*factor), c:Math.round(m.c*factor), g:Math.round(m.g*factor), hay:m.hay};
+}
+function goals(){ return {kcal:parseInt(localStorage.getItem('lcr_goal_kcal'))||0, p:parseInt(localStorage.getItem('lcr_goal_p'))||0}; }
+function goalBar(dk,dp){
+  var go=goals(); if(!go.kcal&&!go.p) return '';
+  function seg(val,tgt,lbl,unit){ if(!tgt) return '';
+    var pct=Math.min(100,Math.round(val/tgt*100)), r=val/tgt;
+    var tok=(r>=0.9&&r<=1.1)?'--ok':(r<0.9?'--warn':'--bad');
+    return '<div class="gbar"><div class="gbar-lbl">'+lbl+' <b>'+val+'</b>/'+tgt+unit+'</div>'+
+      '<div class="gbar-tr"><div class="gbar-fl" style="width:'+pct+'%;background:var('+tok+')"></div></div></div>';
+  }
+  return '<div class="gbars">'+seg(dk,go.kcal,'🔥','')+seg(dp,go.p,'💪','g')+'</div>';
+}
+function menuUsers(){
+  var set={}; S.menu.forEach(function(m){ if(m.user) set[m.user]=1; });
+  if(USER) set[USER]=1;
+  return Object.keys(set);
+}
+function renderMenu(){
+  if(menuUser==null) menuUser=USER||'ALL';
+  var body=$('menu-body');
+  var recById={}; S.recetas.forEach(function(r){recById[r.id]=r;});
+  var users=menuUsers();
+  var chips=users.map(function(u){ return '<button class="chip'+(menuUser===u?' on':'')+'" data-mu="'+esc(u)+'">'+(u===USER?'🙂 '+esc(u):'👤 '+esc(u))+'</button>'; });
+  chips.push('<button class="chip'+(menuUser==='ALL'?' on':'')+'" data-mu="ALL">🍽️ Ambos</button>');
+  var head='<div class="filters">'+chips.join('')+'</div>';
+  var wk={kcal:0,p:0,hay:false};
+  var html=DIAS.map(function(d){
+    var dk=0,dp=0,dhay=false;
+    var slots=MOMENTOS.map(function(mo){
+      if(menuUser==='ALL'){
+        var ms=S.menu.filter(function(m){return m.dia===d&&m.momento===mo&&m.recetaId;});
+        var inner=ms.map(function(m){ var rec=recById[m.recetaId]; if(!rec)return '';
+          var sm=scaledMacros(rec,m.raciones); if(sm.hay){dk+=sm.kcal;dp+=sm.p;dhay=true;wk.kcal+=sm.kcal;wk.p+=sm.p;wk.hay=true;}
+          return '<div class="val" style="font-size:13px">'+esc(rec.nombre)+' <span style="color:var(--muted);font-weight:500">· '+esc(m.user||'?')+'</span></div>';
+        }).join('');
+        return '<div class="card slot'+(ms.length?'':' empty')+'" data-ro="1"><div class="lbl">'+mo+'</div>'+(inner||'<div class="val">—</div>')+'</div>';
+      }
+      var m=S.menu.filter(function(x){return x.dia===d&&x.momento===mo&&x.user===menuUser;})[0];
+      var rec=m?recById[m.recetaId]:null;
+      if(rec){ var sm=scaledMacros(rec,m.raciones); if(sm.hay){dk+=sm.kcal;dp+=sm.p;dhay=true;wk.kcal+=sm.kcal;wk.p+=sm.p;wk.hay=true;} }
+      var editable=(menuUser===USER);
+      var val=rec?esc(rec.nombre):(editable?'+ añadir':'—');
+      return '<div class="card slot'+(rec?'':' empty')+'" data-dia="'+esc(d)+'" data-mom="'+mo+'"'+(editable?'':' data-ro="1"')+'>'+
+        '<div class="lbl">'+mo+'</div><div class="val">'+val+'</div></div>';
+    }).join('');
+    var ds=dhay?'<span class="day-sum">· '+dk+' kcal · '+dp+'g P</span>':'';
+    var gb=(dhay&&menuUser!=='ALL')?goalBar(dk,dp):'';
+    return '<div class="day"><h3>'+esc(d)+ds+'</h3><div class="slots">'+slots+'</div>'+gb+'</div>';
+  }).join('');
+  var who = menuUser==='ALL'?'de los dos':(menuUser===USER?'tuyo':'de '+menuUser);
+  var sum=wk.hay?'<div class="menu-sum">Menú '+esc(who)+': <b>'+wk.kcal+' kcal</b> · '+wk.p+'g proteína</div>':'';
+  body.innerHTML=head+sum+html;
+}
+function renderDatalist(){
+  var names={};
+  S.recetas.forEach(function(r){(r.ingredientes||[]).forEach(function(g){if(g.nombre)names[g.nombre]=1;});});
+  S.lista.forEach(function(it){if(it.nombre)names[it.nombre]=1;});
+  (S.despensa||[]).forEach(function(d){if(d.nombre)names[d.nombre]=1;});
+  $('prod-list').innerHTML=Object.keys(names).sort().map(function(n){return '<option value="'+esc(n)+'">';}).join('');
+}
+function renderDespensa(){
+  var el=$('desp-list'); if(!el) return;
+  var d=(S.despensa||[]).slice();
+  if(!d.length){ el.innerHTML='<div class="empty-state" style="padding:16px;color:var(--muted)">Vacía. Añade lo que siempre tienes (sal, aceite, especias…).</div>'; return; }
+  d.sort(function(a,b){ var da=diasHasta(a.caduca), db2=diasHasta(b.caduca); if(da==null&&db2==null)return 0; if(da==null)return 1; if(db2==null)return -1; return da-db2; });
+  el.innerHTML='<div class="card">'+d.map(function(x){
+    var dias=diasHasta(x.caduca), cad='';
+    if(dias!=null){
+      var col = dias<0?'#e0453a':(dias<=3?'#e0453a':(dias<=7?'#c98a1a':'var(--muted)'));
+      var txt = dias<0?('caducó hace '+(-dias)+'d'):(dias===0?'caduca hoy':(dias===1?'caduca mañana':'caduca en '+dias+'d'));
+      cad='<div class="it-sub" style="color:'+col+';font-weight:600">'+(dias<=3?'⚠️ ':'🗓️ ')+txt+'</div>';
+    }
+    return '<div class="item"><div class="it-main"><div class="it-name">'+esc(x.nombre)+'</div>'+cad+'</div>'+
+      '<button class="x" data-desp="'+esc(x.nombre)+'">×</button></div>';
+  }).join('')+'</div>';
+}
+
+/* ================= EVENTOS ================= */
+function fillCats(sel){ sel.innerHTML=CATS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+' '+c[0]+'</option>';}).join(''); }
+fillCats($('l-cat'));
+$('rec-grupo').innerHTML=GRUPOS.map(function(g){return '<option value="'+g[0]+'">'+g[1]+' '+g[0]+'</option>';}).join('');
+
+var COMMON=[['Leche','Lácteos y huevos'],['Huevos','Lácteos y huevos'],['Yogur','Lácteos y huevos'],['Queso','Lácteos y huevos'],['Mantequilla','Lácteos y huevos'],['Pan','Panadería'],['Pan de molde','Panadería'],['Harina','Panadería'],['Arroz','Panadería'],['Pasta','Panadería'],['Cereales','Panadería'],['Pollo','Carne y pescado'],['Ternera','Carne y pescado'],['Cerdo','Carne y pescado'],['Salmón','Carne y pescado'],['Atún','Despensa'],['Jamón','Carne y pescado'],['Tomate','Frutas y verduras'],['Cebolla','Frutas y verduras'],['Ajo','Frutas y verduras'],['Patata','Frutas y verduras'],['Lechuga','Frutas y verduras'],['Zanahoria','Frutas y verduras'],['Pimiento','Frutas y verduras'],['Calabacín','Frutas y verduras'],['Brócoli','Frutas y verduras'],['Plátano','Frutas y verduras'],['Manzana','Frutas y verduras'],['Naranja','Frutas y verduras'],['Limón','Frutas y verduras'],['Aguacate','Frutas y verduras'],['Aceite de oliva','Despensa'],['Sal','Despensa'],['Azúcar','Despensa'],['Café','Despensa'],['Tomate frito','Despensa'],['Garbanzos','Despensa'],['Lentejas','Despensa'],['Agua','Bebidas'],['Cerveza','Bebidas'],['Vino','Bebidas'],['Refresco','Bebidas'],['Zumo','Bebidas'],['Papel higiénico','Limpieza y hogar'],['Detergente','Limpieza y hogar'],['Lavavajillas','Limpieza y hogar'],['Bolsas de basura','Limpieza y hogar'],['Servilletas','Limpieza y hogar']];
+function productPool(){
+  var set={};
+  function add(n,c){ if(n && !set[normStr(n)]) set[normStr(n)]={nombre:n,cat:c||'Otros'}; }
+  (S.productos||[]).forEach(function(x){ add(x.nombre,x.categoria); });
+  S.lista.forEach(function(it){ add(it.nombre,it.categoria); });
+  (S.staples||[]).forEach(function(x){ add(x.nombre,x.categoria); });
+  (S.despensa||[]).forEach(function(x){ add(x.nombre,x.categoria); });
+  S.recetas.forEach(function(r){(r.ingredientes||[]).forEach(function(g){ add(g.nombre,g.categoria); });});
+  COMMON.forEach(function(c){ add(c[0],c[1]); });
+  return set;
+}
+var MERC=[], MERCN=[];
+fetch('./merc-catalog.json').then(function(r){return r.json();}).then(function(a){ MERC=a||[]; MERCN=MERC.map(function(x){return normStr(x.n);}); }).catch(function(){});
+function renderSuggest(){
+  var box=$('l-suggest'); var q=normStr($('l-nombre').value);
+  if(!q || q.length<2){ box.style.display='none'; box.innerHTML=''; return; }
+  var out=[], seen={};
+  var pool=productPool();
+  Object.keys(pool).filter(function(k){return k.indexOf(q)>-1;})
+    .sort(function(a,b){ return (a.indexOf(q)) - (b.indexOf(q)) || a.localeCompare(b); })
+    .forEach(function(k){ if(out.length<8 && !seen[k]){ out.push(pool[k]); seen[k]=1; } });
+  for(var i=0;i<MERCN.length && out.length<9;i++){ if(MERCN[i].indexOf(q)>-1 && !seen[MERCN[i]]){ out.push({nombre:MERC[i].n,cat:MERC[i].c,precio:MERC[i].p,img:MERC[i].img||'',merc:true}); seen[MERCN[i]]=1; } }
+  if(!out.length){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='block';
+  box.innerHTML='<div class="card">'+out.slice(0,9).map(function(p){
+    var pr=(p.precio!=null&&p.precio!=='')?(' <span style="color:var(--accent-soft-ink);font-size:12px">'+String(p.precio).replace('.',',')+' €</span>'):'';
+    var tag=p.merc?' <span style="color:var(--muted);font-size:11px">· Merca</span>':'';
+    return '<div class="sug" data-n="'+esc(p.nombre)+'" data-c="'+esc(p.cat)+'" data-p="'+(p.precio!=null?p.precio:'')+'" data-img="'+esc(p.img||'')+'">'+(CAT_EMOJI[p.cat]||'')+' '+esc(p.nombre)+pr+tag+'</div>';
+  }).join('')+'</div>';
+}
+function clearSuggest(){ var b=$('l-suggest'); b.style.display='none'; b.innerHTML=''; }
+$('l-nombre').addEventListener('input', renderSuggest);
+var pickedPrice='', pickedName='', pickedImg='';
+$('l-suggest').addEventListener('click', function(e){ var s=e.target.closest('[data-n]'); if(!s) return;
+  var nm=s.getAttribute('data-n'); $('l-nombre').value=nm; var c=s.getAttribute('data-c'); if(c) $('l-cat').value=c;
+  pickedPrice=s.getAttribute('data-p')||''; pickedImg=s.getAttribute('data-img')||''; pickedName=nm; clearSuggest(); $('l-cant').focus();
+});
+$('l-add').addEventListener('click', addItem);
+$('l-nombre').addEventListener('keydown', function(e){ if(e.key==='Enter') addItem(); });
+function addItem(){
+  var n=$('l-nombre').value.trim(); if(!n||!db) return;
+  var match=(normStr(n)===normStr(pickedName));
+  var it={nombre:n, cantidad:$('l-cant').value.trim(), unidad:$('l-unid').value.trim(), categoria:$('l-cat').value, precio:(match?pickedPrice:''), img:(match?pickedImg:'')};
+  $('l-nombre').value='';$('l-cant').value='';$('l-unid').value='';clearSuggest();pickedPrice='';pickedName='';pickedImg='';$('l-nombre').focus();
+  fbAddItem(it); buzz();
+}
+$('lista-body').addEventListener('click', function(e){
+  var item=e.target.closest('.item'); if(!item||!db) return;
+  var id=item.getAttribute('data-id');
+  var act=e.target.closest('[data-act]'); if(!act) return;
+  var a=act.getAttribute('data-act');
+  var cur=S.lista.filter(function(i){return i.id===id;})[0];
+  if(a==='toggle'){ fbToggleItem(id, cur?!cur.comprado:true); buzz(cur&&!cur.comprado?16:8); }
+  else if(a==='del'){ var snap=cur?stripId(cur):null; fbDeleteItem(id); buzz(8); if(snap) showUndo('Borrado: '+(cur.nombre||''), function(){ hcol('items').doc(id).set(snap); }); }
+  else if(a==='minus'&&cur){ stepQty(cur,-1); buzz(6); }
+  else if(a==='plus'&&cur){ stepQty(cur,1); buzz(6); }
+  else if(a==='urg'&&cur){ fbSetUrgente(id, !cur.urgente); buzz(14); }
+  else if(a==='editit'&&cur){ openItem(cur); }
+});
+fillCats($('it-cat'));
+var editingItem=null;
+function fbUpdateItem(id,data){ return hcol('items').doc(id).update(data); }
+function openItem(it){
+  editingItem=it.id;
+  $('it-nombre').value=it.nombre||''; $('it-cant').value=it.cantidad||''; $('it-unid').value=it.unidad||'';
+  $('it-cat').value=it.categoria||'Otros'; $('it-precio').value=(it.precio!=null?it.precio:''); $('it-nota').value=it.nota||'';
+  $('ov-item').classList.add('on');
+}
+$('it-cancel').addEventListener('click', function(){ $('ov-item').classList.remove('on'); });
+$('it-save').addEventListener('click', function(){
+  if(!editingItem||!db) return;
+  var n=$('it-nombre').value.trim(); if(!n){ $('it-nombre').focus(); return; }
+  fbUpdateItem(editingItem,{nombre:n, cantidad:$('it-cant').value.trim(), unidad:$('it-unid').value.trim(), categoria:$('it-cat').value, precio:$('it-precio').value.trim(), nota:$('it-nota').value.trim()})
+    .then(function(){ toast('Producto actualizado'); });
+  $('ov-item').classList.remove('on');
+});
+$('undo-btn').addEventListener('click', function(){ if(undoFn){ undoFn(); undoFn=null; $('undobar').classList.remove('on'); toast('Restaurado'); buzz(10); } });
+$('l-clear').addEventListener('click', function(){
+  if(!db) return;
+  var done=S.lista.filter(function(i){return i.comprado;}); if(!done.length) return;
+  var snaps=done.map(function(i){return {id:i.id, data:stripId(i)};});
+  fbClearComprados().then(function(){
+    showUndo('Vaciados '+snaps.length, function(){ var b=db.batch(); snaps.forEach(function(s){ b.set(hcol('items').doc(s.id), s.data); }); b.commit(); });
+  });
+});
+$('restock').addEventListener('click', function(e){ var b=e.target.closest('[data-restock]'); if(!b||!db) return;
+  var p=(S.productos||[]).filter(function(x){return x.id===b.getAttribute('data-restock');})[0]; if(!p) return;
+  fbAddItem({nombre:p.nombre, categoria:p.categoria, precio:p.precio||'', img:p.img||''}); toast('Añadido: '+p.nombre); buzz(10);
+});
+$('l-desp').addEventListener('click', function(){ $('ov-desp').classList.add('on'); });
+$('l-wa').addEventListener('click', function(){
+  var pend=S.lista.filter(function(i){return !i.comprado;});
+  if(!pend.length){ toast('No hay nada pendiente'); return; }
+  var order={}; CATS.forEach(function(c,i){order[c[0]]=i;});
+  var groups={}; pend.forEach(function(it){(groups[it.categoria]=groups[it.categoria]||[]).push(it);});
+  var lines=['🛒 *Lista de la compra*',''];
+  Object.keys(groups).sort(function(a,b){return (order[a]==null?99:order[a])-(order[b]==null?99:order[b]);}).forEach(function(cat){
+    lines.push((CAT_EMOJI[cat]||'📦')+' *'+cat+'*');
+    groups[cat].forEach(function(it){ var q=[it.cantidad,it.unidad].filter(Boolean).join(' '); lines.push('• '+(it.urgente?'⚡ ':'')+it.nombre+(q?' ('+q+')':'')); });
+    lines.push('');
+  });
+  window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank');
+});
+
+$('r-new').addEventListener('click', function(){ openRec(null); });
+$('r-seed').addEventListener('click', function(){ if(!db)return; fbSeed().then(function(){toast('Recetas Plan Fit cargadas');}); });
+$('r-search').addEventListener('input', function(){ recQuery=this.value; renderRecetas(); });
+$('r-filters').addEventListener('click', function(e){ var c=e.target.closest('[data-f]'); if(!c) return; recFilter=c.getAttribute('data-f'); renderRecetas(); });
+$('r-rand').addEventListener('click', function(){
+  var pool=S.recetas.filter(recMatch); if(!pool.length){ toast('No hay recetas'); return; }
+  var r=pool[Math.floor(Math.random()*pool.length)]; openRec(r); toast('🎲 '+r.nombre);
+});
+$('recetas-body').addEventListener('click', function(e){
+  var card=e.target.closest('.rec'); if(!card||!db) return;
+  var id=card.getAttribute('data-id');
+  var rec=S.recetas.filter(function(r){return r.id===id;})[0];
+  var act=e.target.closest('[data-act]'); if(!act||!rec) return;
+  if(act.getAttribute('data-act')==='fav'){ fbToggleFav(rec.id); }
+  else if(act.getAttribute('data-act')==='share'){ window.open('https://wa.me/?text='+encodeURIComponent(recipeText(rec)),'_blank'); }
+  else if(act.getAttribute('data-act')==='edit') openRec(rec);
+  else if(act.getAttribute('data-act')==='addlist'){
+    addRecipeToList(rec.id,rec.raciones).then(function(r){
+      toast(r.added.length?('Añadidos '+r.added.length+(r.skipped.length?' · '+r.skipped.length+' ya los tenías':'')):'Ya tenías todo 👍');
+    });
+  }
+});
+function ingRowHTML(g){
+  g=g||{};
+  return '<div class="ingrow" data-cat="'+esc(g.categoria||'Otros')+'">'+
+    '<input class="ig-n" placeholder="Ingrediente" value="'+esc(g.nombre||'')+'">'+
+    '<input class="ig-c" placeholder="Cant." inputmode="decimal" value="'+esc(g.cantidad||'')+'">'+
+    '<input class="ig-u" placeholder="g" value="'+esc(g.unidad||'')+'">'+
+    '<button class="x" data-act="rmv">×</button></div>';
+}
+function openRec(rec){
+  editingRec=rec;
+  $('rec-title').textContent=rec?'Editar receta':'Nueva receta';
+  $('rec-nombre').value=rec?rec.nombre:'';
+  $('rec-grupo').value=(rec&&rec.grupo)?rec.grupo:'Comida';
+  $('rec-rac').value=rec?rec.raciones:2;
+  $('rec-pasos').value=rec?rec.pasos:'';
+  var ings=rec&&rec.ingredientes&&rec.ingredientes.length?rec.ingredientes:[{}];
+  $('rec-ings').innerHTML=ings.map(ingRowHTML).join('');
+  $('rec-del').style.display=rec?'':'none';
+  $('ov-rec').classList.add('on');
+}
+$('rec-adding').addEventListener('click', function(){ $('rec-ings').insertAdjacentHTML('beforeend', ingRowHTML({})); });
+$('rec-ings').addEventListener('click', function(e){
+  if(e.target.closest('[data-act="rmv"]')){ var r=e.target.closest('.ingrow'); if($('rec-ings').children.length>1) r.remove(); }
+});
+$('rec-cancel').addEventListener('click', function(){ $('ov-rec').classList.remove('on'); });
+$('rec-save').addEventListener('click', function(){
+  if(!db)return;
+  var nombre=$('rec-nombre').value.trim(); if(!nombre){ $('rec-nombre').focus(); return; }
+  var ings=[];
+  Array.prototype.forEach.call($('rec-ings').children,function(row){
+    var n=row.querySelector('.ig-n').value.trim(); if(!n) return;
+    ings.push({nombre:n, cantidad:row.querySelector('.ig-c').value.trim(), unidad:row.querySelector('.ig-u').value.trim(), categoria:row.getAttribute('data-cat')||'Otros'});
+  });
+  var rec={id:editingRec?editingRec.id:'', nombre:nombre, grupo:$('rec-grupo').value, raciones:Number($('rec-rac').value)||1, ingredientes:ings, pasos:$('rec-pasos').value.trim()};
+  $('ov-rec').classList.remove('on');
+  fbSaveRecipe(rec).then(function(){toast('Receta guardada');});
+});
+$('rec-del').addEventListener('click', function(){
+  if(!editingRec||!db) return;
+  if(!window.confirm('¿Eliminar la receta "'+editingRec.nombre+'"? No se puede deshacer.')) return;
+  $('ov-rec').classList.remove('on');
+  fbDeleteRecipe(editingRec.id).then(function(){toast('Receta eliminada');});
+});
+
+$('menu-body').addEventListener('click', function(e){
+  var chip=e.target.closest('[data-mu]');
+  if(chip){ menuUser=chip.getAttribute('data-mu'); renderMenu(); return; }
+  var slot=e.target.closest('.slot'); if(!slot) return;
+  if(slot.getAttribute('data-ro')){ if(menuUser!==USER) toast('Toca 🙂 '+(USER||'tu nombre')+' para editar tu menú'); return; }
+  openSlot(slot.getAttribute('data-dia'), slot.getAttribute('data-mom'));
+});
+function openSlot(dia,mom){
+  slotCtx={dia:dia,momento:mom};
+  var cur=S.menu.filter(function(m){return m.dia===dia&&m.momento===mom&&m.user===USER;})[0];
+  $('slot-title').textContent=dia+' · '+mom;
+  if(!S.recetas.length){
+    $('slot-list').innerHTML='<div class="empty-state" style="padding:20px">Primero crea recetas en la pestaña 📖</div>';
+    $('slot-rac').value='';
+  }else{
+    $('slot-rac').value=cur&&cur.raciones?cur.raciones:'';
+    var recs=S.recetas.filter(function(r){ var g=r.grupo||'Otro'; return g===mom || g==='Otro' || (mom==='Desayuno'&&g==='Snack'); });
+    var fb=false; if(!recs.length){ recs=S.recetas; fb=true; }
+    $('slot-list').innerHTML=(fb?'<div style="margin-bottom:8px;color:var(--muted);font-size:12.5px">No hay recetas de '+esc(mom)+'; muestro todas:</div>':'')+recs.map(function(r){
+      var on=cur&&cur.recetaId===r.id;
+      return '<button class="btn '+(on?'':'ghost')+' wide" data-rid="'+r.id+'" data-rac="'+r.raciones+'" style="margin-bottom:8px;justify-content:space-between">'+
+        '<span>'+esc(r.nombre)+'</span><span style="font-size:13px;opacity:.7">'+r.raciones+' rac.</span></button>';
+    }).join('');
+  }
+  $('slot-remove').style.display=cur?'':'none';
+  $('ov-slot').classList.add('on');
+}
+$('slot-list').addEventListener('click', function(e){
+  var b=e.target.closest('[data-rid]'); if(!b||!slotCtx||!db) return;
+  var rac=Number($('slot-rac').value)||Number(b.getAttribute('data-rac'))||0;
+  $('ov-slot').classList.remove('on');
+  fbSetMenu(slotCtx.dia,slotCtx.momento,b.getAttribute('data-rid'),rac);
+});
+$('slot-remove').addEventListener('click', function(){
+  if(!slotCtx||!db) return;
+  $('ov-slot').classList.remove('on');
+  fbSetMenu(slotCtx.dia,slotCtx.momento,'',0);
+});
+$('slot-cancel').addEventListener('click', function(){ $('ov-slot').classList.remove('on'); });
+
+$('m-gen').addEventListener('click', function(){
+  if(!S.menu.length){ toast('Asigna recetas al menú primero'); return; }
+  genItems=menuNeeds().map(function(it){ it.sel=!(it.enLista||it.enDespensa); return it; });
+  renderGen(); $('ov-gen').classList.add('on');
+});
+function renderGen(){
+  if(!genItems.length){ $('gen-list').innerHTML='<div class="empty-state" style="padding:20px">El menú no tiene ingredientes.</div>'; return; }
+  var order={}; CATS.forEach(function(c,i){order[c[0]]=i;});
+  var groups={}; genItems.forEach(function(it,idx){ it._i=idx; (groups[it.categoria]=groups[it.categoria]||[]).push(it); });
+  var keys=Object.keys(groups).sort(function(a,b){return (order[a]==null?99:order[a])-(order[b]==null?99:order[b]);});
+  $('gen-list').innerHTML=keys.map(function(cat){
+    return '<div class="cat">'+(CAT_EMOJI[cat]||'📦')+' '+esc(cat)+'</div>'+
+      groups[cat].map(function(it){
+        var q=[it.cantidad,it.unidad].filter(function(x){return x!==''&&x!=null;}).join(' ');
+        var tag=it.enLista?'ya en lista':(it.enDespensa?'en despensa':'');
+        return '<div class="pv-item'+(it.sel?' sel':'')+(tag?' have':'')+'" data-i="'+it._i+'">'+
+          '<div class="pv-cb"><svg width="12" height="12" viewBox="0 0 13 13"><path d="M2 7l3 3 6-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'+
+          '<div class="pv-main"><div>'+esc(it.nombre)+(q?' <span class="pv-tag">· '+esc(q)+'</span>':'')+'</div>'+(tag?'<div class="pv-tag">'+tag+'</div>':'')+'</div></div>';
+      }).join('');
+  }).join('');
+}
+$('gen-list').addEventListener('click', function(e){
+  var row=e.target.closest('.pv-item'); if(!row) return;
+  var it=genItems[+row.getAttribute('data-i')]; it.sel=!it.sel; row.classList.toggle('sel',it.sel);
+});
+$('gen-add').addEventListener('click', function(){
+  var sel=genItems.filter(function(it){return it.sel;}).map(function(it){return {nombre:it.nombre,cantidad:it.cantidad,unidad:it.unidad,categoria:it.categoria};});
+  $('ov-gen').classList.remove('on');
+  if(!sel.length){ toast('No marcaste nada'); return; }
+  fbAddItems(sel).then(function(){ toast('✅ '+sel.length+' productos a la lista'); buzz(16); switchView('lista'); });
+});
+$('gen-cancel').addEventListener('click', function(){ $('ov-gen').classList.remove('on'); });
+
+$('desp-cancel').addEventListener('click', function(){ $('ov-desp').classList.remove('on'); });
+$('desp-add').addEventListener('click', function(){
+  var n=$('desp-nombre').value.trim(); if(!n||!db) return; var f=$('desp-fecha').value;
+  $('desp-nombre').value=''; $('desp-fecha').value=''; fbAddDespensa(n,'Otros',f);
+});
+$('desp-nombre').addEventListener('keydown', function(e){ if(e.key==='Enter') $('desp-add').click(); });
+$('desp-list').addEventListener('click', function(e){
+  var b=e.target.closest('[data-desp]'); if(!b||!db) return; fbRemoveDespensa(b.getAttribute('data-desp'));
+});
+$('m-clear').addEventListener('click', function(){ if(!db) return; var mine=S.menu.filter(function(m){return (m.user||'')===(USER||'');}); if(!mine.length){ toast('Tu menú ya está vacío'); return; } fbClearMenu().then(function(){toast('Tu menú vaciado');}); });
+
+/* ===== escáner código de barras ===== */
+var scanReader=null, scanStream=null;
+function offCategory(tags){
+  var s=(tags||[]).join(' ');
+  if(/dairy|milk|cheese|yogur|lacte|egg|huevo/i.test(s)) return 'Lácteos y huevos';
+  if(/meat|poultry|fish|seafood|carne|pescado|pollo|jamon/i.test(s)) return 'Carne y pescado';
+  if(/fruit|vegetable|verdura|fruta|legum/i.test(s)) return 'Frutas y verduras';
+  if(/bread|bakery|pan|cereal|pasta|rice|arroz/i.test(s)) return 'Panadería';
+  if(/beverage|drink|water|juice|bebida|agua|refresco|soda/i.test(s)) return 'Bebidas';
+  if(/frozen|congelad|helad/i.test(s)) return 'Congelados';
+  if(/cleaning|detergent|limpieza|hogar|household/i.test(s)) return 'Limpieza y hogar';
+  return 'Despensa';
+}
+function stopScan(){
+  try{ if(scanReader && scanReader.reset) scanReader.reset(); }catch(e){}
+  try{ if(scanStream){ scanStream.getTracks().forEach(function(t){t.stop();}); } }catch(e){}
+  scanReader=null; scanStream=null;
+}
+function scanErr(){ $('scan-status').textContent='No se pudo abrir la cámara. Permite el acceso, o ábrela en Safari (no en modo app).'; }
+function startScan(){
+  var video=$('scan-video');
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ scanErr(); return; }
+  if('BarcodeDetector' in window){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
+      scanStream=stream; video.srcObject=stream; video.play();
+      var det=new window.BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
+      var tick=function(){ if(!scanStream) return;
+        det.detect(video).then(function(codes){ if(codes&&codes.length) onBarcode(codes[0].rawValue); else requestAnimationFrame(tick); })
+          .catch(function(){ requestAnimationFrame(tick); }); };
+      requestAnimationFrame(tick);
+    }).catch(scanErr);
+  } else if(window.ZXing && ZXing.BrowserMultiFormatReader){
+    scanReader=new ZXing.BrowserMultiFormatReader();
+    scanReader.decodeFromConstraints({video:{facingMode:'environment'}}, video, function(result){ if(result) onBarcode(result.getText()); }).catch(scanErr);
+  } else { scanErr(); }
+}
+function onBarcode(code){ stopScan(); $('scan-status').textContent='Buscando '+code+'…'; lookupProduct(code); }
+function lookupProduct(code){
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json?fields=product_name,product_name_es,generic_name_es,brands,quantity,categories_tags,image_front_small_url')
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d && d.status===1 && d.product){
+        var p=d.product;
+        var name=p.product_name_es||p.product_name||p.generic_name_es||p.brands||('Producto '+code);
+        var cat=offCategory(p.categories_tags);
+        fbSaveProducto({nombre:name, categoria:cat, barcode:code, img:p.image_front_small_url||''});
+        $('ov-scan').classList.remove('on');
+        $('l-nombre').value=name; $('l-cant').value=p.quantity||''; $('l-unid').value=''; $('l-cat').value=cat; pickedPrice=''; pickedName='';
+        switchView('lista'); toast('📷 Guardado: '+name+' — pon cantidad y Añade'); buzz(14);
+      } else { $('scan-status').textContent='No encontrado en la base. Escríbelo a mano.'; setTimeout(function(){$('ov-scan').classList.remove('on');},1600); }
+    })
+    .catch(function(){ $('scan-status').textContent='Sin conexión para buscar el producto.'; });
+}
+$('l-scan').addEventListener('click', function(){ $('ov-scan').classList.add('on'); $('scan-status').textContent='Apunta al código de barras…'; startScan(); });
+$('scan-close').addEventListener('click', function(){ stopScan(); $('ov-scan').classList.remove('on'); });
+$('ov-scan').addEventListener('click', function(e){ if(e.target===this){ stopScan(); this.classList.remove('on'); } });
+
+/* ===== ticket (foto → Worker Gemini) + gastos ===== */
+function geminiKey(){ return (localStorage.getItem('lcr_gemini_key')||'').trim(); }
+$('l-ticket').addEventListener('click', function(){
+  if(!geminiKey()){ toast('Pega tu clave de Gemini en 🎨 (arriba)'); openCfg(); return; }
+  $('ticket-file').click();
+});
+$('ticket-file').addEventListener('change', function(){
+  var f=this.files&&this.files[0]; this.value=''; if(!f) return;
+  compressImage(f, function(dataUrl){ sendTicket(dataUrl); });
+});
+function compressImage(file, cb){
+  var img=new Image(); var url=URL.createObjectURL(file);
+  img.onload=function(){
+    var max=1100, w=img.width, h=img.height;
+    if(w>h && w>max){ h=Math.round(h*max/w); w=max; } else if(h>=w && h>max){ w=Math.round(w*max/h); h=max; }
+    var cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url); cb(cv.toDataURL('image/jpeg',0.6));
+  };
+  img.onerror=function(){ URL.revokeObjectURL(url); toast('No se pudo leer la imagen'); };
+  img.src=url;
+}
+function shrinkDataUrl(dataUrl, max, q, cb){
+  var img=new Image();
+  img.onload=function(){ var w=img.width,h=img.height; if(w>h&&w>max){h=Math.round(h*max/w);w=max;} else if(h>=w&&h>max){w=Math.round(w*max/h);h=max;}
+    var cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(img,0,0,w,h); try{ cb(cv.toDataURL('image/jpeg',q)); }catch(e){ cb(''); } };
+  img.onerror=function(){ cb(''); };
+  img.src=dataUrl;
+}
+var ticketItems=[], ticketMeta={}, ticketPhoto='';
+function pickModel(cb){
+  var cached=localStorage.getItem('lcr_gemini_model');
+  if(cached){ cb(cached); return; }
+  fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(geminiKey()))
+    .then(function(r){return r.json();})
+    .then(function(j){
+      var models=(j.models||[]).filter(function(m){ return (m.supportedGenerationMethods||[]).indexOf('generateContent')>-1; }).map(function(m){ return (m.name||'').replace('models/',''); });
+      function find(re){ for(var i=0;i<models.length;i++){ if(re.test(models[i]) && !/exp|preview|thinking|vision|image|tts|audio|embedding/i.test(models[i])) return models[i]; } return ''; }
+      var pref = find(/flash-lite/i) || find(/flash/i) || models[0] || 'gemini-3.8-flash';
+      localStorage.setItem('lcr_gemini_model',pref); cb(pref);
+    })
+    .catch(function(){ cb('gemini-3.8-flash'); });
+}
+function sendTicket(dataUrl){
+  $('ticket-meta').textContent='Leyendo el ticket… (unos segundos)'; $('ticket-list').innerHTML=''; $('ov-ticket').classList.add('on');
+  ticketPhoto=''; shrinkDataUrl(dataUrl, 760, 0.5, function(s){ ticketPhoto=s||''; });
+  var b64=String(dataUrl).replace(/^data:image\/\w+;base64,/,'');
+  var prompt='Eres un lector de tickets de supermercado en español. Devuelve SOLO JSON válido con esta forma exacta: {"tienda":string,"fecha":"YYYY-MM-DD","total":number,"items":[{"nombre":string,"cantidad":number,"precio":number}]}. nombre en minúsculas y legible (corrige abreviaturas obvias, p.ej. "TOMATE RAMA"->"tomate"). precio: precio total de esa línea en euros con punto decimal. cantidad: unidades o peso si aparece, si no 1. Ignora líneas que no sean productos (descuentos, totales, IVA, tarjeta). Si un dato no se ve pon null. No añadas texto fuera del JSON.';
+  var body={ contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}]}], generationConfig:{temperature:0, responseMimeType:'application/json'} };
+  var MODEL='gemini-3.8-flash', tries=0, maxTries=4;
+  function extractText(j){
+    var cands=j.candidates||[]; for(var i=0;i<cands.length;i++){ var parts=((cands[i].content||{}).parts)||[]; for(var k=0;k<parts.length;k++){ if(parts[k] && typeof parts[k].text==='string' && parts[k].text.trim()) return parts[k].text; } }
+    if(typeof j.text==='string') return j.text;
+    if(j.output_text) return j.output_text;
+    return '';
+  }
+  function attempt(){
+    tries++;
+    $('ticket-meta').textContent = tries>1 ? ('Modelo ocupado, reintentando… ('+tries+'/'+maxTries+')') : 'Leyendo el ticket… (unos segundos)';
+    var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+    var timer=setTimeout(function(){ if(ctrl)ctrl.abort(); }, 45000);
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent?key='+encodeURIComponent(geminiKey()), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body), signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){return r.text();})
+      .then(function(raw){
+        clearTimeout(timer);
+        var j={}; try{ j=JSON.parse(raw); }catch(e){ $('ticket-meta').textContent='Respuesta no-JSON: '+raw.slice(0,160); return; }
+        if(j.error){
+          var msg=(j.error.message||JSON.stringify(j.error));
+          var overloaded = j.error.code===503 || j.error.code===429 || j.error.status==='UNAVAILABLE' || j.error.status==='RESOURCE_EXHAUSTED' || /high demand|overload|unavailable|try again|demanda|resource/i.test(msg);
+          if(overloaded && tries<maxTries){ setTimeout(attempt, tries*2500); return; }
+          if(/not found|not supported|no longer available|is not found/i.test(msg)){ localStorage.removeItem('lcr_gemini_model'); $('ticket-meta').textContent='Modelo no válido, probaré otro: vuelve a pulsar 🧾 Ticket.'; return; }
+          $('ticket-meta').textContent='Error de Gemini: '+msg.slice(0,180); return;
+        }
+        var out=extractText(j);
+        if(!out){ var pf=(((j.candidates||[])[0]||{}).finishReason)||''; $('ticket-meta').textContent='Gemini no devolvió texto'+(pf?(' ('+pf+')'):'')+'. '+raw.slice(0,140); return; }
+        var d={}; try{ d=JSON.parse(out); }catch(e){ $('ticket-meta').textContent='No pude interpretar: '+out.slice(0,160); return; }
+        ticketMeta={tienda:d.tienda||'', fecha:d.fecha||new Date().toISOString().slice(0,10), total:d.total};
+        ticketItems=(d.items||[]).map(function(it){ return {nombre:it.nombre||'', cantidad:it.cantidad||1, precio:(it.precio!=null?it.precio:null), sel:!!it.nombre}; }).filter(function(x){return x.nombre;});
+        ticketPayer=USER||''; renderTicket();
+      })
+      .catch(function(e){ clearTimeout(timer);
+        $('ticket-meta').textContent=(e&&e.name==='AbortError')?'Tardó demasiado (45s). Vuelve a pulsar 🧾 Ticket; el modelo estaba lento.':'No se pudo conectar con Gemini. Revisa conexión y clave.';
+      });
+  }
+  pickModel(function(m){ MODEL=m||MODEL; attempt(); });
+}
+function peopleKnown(){
+  var set={}; if(USER)set[USER]=1;
+  (S.compras||[]).forEach(function(c){ if(c.by)set[c.by]=1; if(c.de)set[c.de]=1; if(c.a)set[c.a]=1; });
+  S.menu.forEach(function(m){ if(m.user)set[m.user]=1; });
+  (S.lista||[]).forEach(function(i){ if(i.addedBy)set[i.addedBy]=1; if(i.boughtBy)set[i.boughtBy]=1; });
+  return Object.keys(set);
+}
+var ticketPayer=null;
+function renderPayer(){
+  if(!ticketPayer) ticketPayer=USER||'';
+  var ppl=peopleKnown(); if(ppl.indexOf(ticketPayer)<0 && ticketPayer) ppl.push(ticketPayer);
+  $('ticket-payer').innerHTML=ppl.map(function(p){ return '<button class="chip'+(ticketPayer===p?' on':'')+'" data-payer="'+esc(p)+'">'+esc(p||'yo')+'</button>'; }).join('');
+}
+$('ticket-payer').addEventListener('click', function(e){ var b=e.target.closest('[data-payer]'); if(!b)return; ticketPayer=b.getAttribute('data-payer'); renderPayer(); });
+function renderTicket(){
+  var m=ticketMeta; renderPayer();
+  $('ticket-meta').textContent=(m.tienda?m.tienda+' · ':'')+(m.fecha||'')+(m.total!=null?' · Total '+String(m.total).replace('.',',')+' €':'')+' — marca lo que aplicar:';
+  if(!ticketItems.length){ $('ticket-list').innerHTML='<div class="empty-state" style="padding:16px">No reconocí productos. Prueba otra foto más nítida.</div>'; return; }
+  $('ticket-list').innerHTML='<div class="card">'+ticketItems.map(function(it,i){
+    return '<div class="pv-item'+(it.sel?' sel':'')+'" data-ti="'+i+'" style="gap:6px"><div class="pv-cb" data-tk="cb"><svg width="12" height="12" viewBox="0 0 13 13"><path d="M2 7l3 3 6-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'+
+      '<input class="tk-n" value="'+esc(it.nombre)+'" style="flex:1;padding:7px 9px;font-size:14px">'+
+      '<input class="tk-q" value="'+(it.cantidad!=null?it.cantidad:'')+'" inputmode="decimal" title="cantidad" style="width:38px;padding:7px 4px;font-size:13px;text-align:center">'+
+      '<input class="tk-p" value="'+(it.precio!=null?it.precio:'')+'" inputmode="decimal" placeholder="€" style="width:54px;padding:7px 6px;font-size:13px;text-align:right"></div>';
+  }).join('')+'</div>';
+}
+$('ticket-list').addEventListener('click', function(e){ var cb=e.target.closest('[data-tk="cb"]'); if(!cb)return; var r=cb.closest('[data-ti]'); var it=ticketItems[+r.getAttribute('data-ti')]; it.sel=!it.sel; r.classList.toggle('sel',it.sel); });
+$('ticket-list').addEventListener('input', function(e){ var r=e.target.closest('[data-ti]'); if(!r)return; var it=ticketItems[+r.getAttribute('data-ti')]; if(!it)return;
+  if(e.target.classList.contains('tk-n')) it.nombre=e.target.value;
+  else if(e.target.classList.contains('tk-q')){ var q=parseFloat(String(e.target.value).replace(',','.')); it.cantidad=isNaN(q)?'':q; }
+  else if(e.target.classList.contains('tk-p')){ var v=parseFloat(String(e.target.value).replace(',','.')); it.precio=isNaN(v)?null:v; }
+});
+$('ticket-cancel').addEventListener('click', function(){ $('ov-ticket').classList.remove('on'); });
+$('ticket-apply').addEventListener('click', function(){
+  if(!db) return;
+  var sel=ticketItems.filter(function(it){return it.sel && it.nombre && it.nombre.trim();});
+  if(!sel.length){ toast('No marcaste nada'); return; }
+  var pend=S.lista.filter(function(i){return !i.comprado;});
+  var b=db.batch();
+  var catTotals={};
+  sel.forEach(function(it){
+    var match=pend.filter(function(p){ var pn=normStr(p.nombre), tn=normStr(it.nombre); return pn===tn || (tn.length>3&&pn.indexOf(tn)>-1) || (pn.length>3&&tn.indexOf(pn)>-1); })[0];
+    var prod=(S.productos||[]).filter(function(p){return normStr(p.nombre)===normStr(it.nombre);})[0];
+    var cat=(match&&match.categoria&&match.categoria!=='Otros')?match.categoria:((prod&&prod.categoria)?prod.categoria:'Otros');
+    var payer=ticketPayer||USER||'';
+    if(match){ b.update(hcol('items').doc(match.id), {comprado:true, boughtBy:payer, precio:(it.precio!=null?String(it.precio):(match.precio||''))}); }
+    else { var ref=hcol('items').doc(); b.set(ref,{nombre:it.nombre,cantidad:String(it.cantidad||''),unidad:'',categoria:cat,precio:(it.precio!=null?String(it.precio):''),comprado:true,addedBy:payer,boughtBy:payer,creado:Date.now()}); }
+    fbSaveProducto({nombre:it.nombre, categoria:cat, precio:it.precio, tienda:ticketMeta.tienda, bought:true});
+    if(it.precio!=null) catTotals[cat]=Math.round(((catTotals[cat]||0)+it.precio)*100)/100;
+  });
+  var tot=ticketMeta.total; if(tot==null){ tot=0; sel.forEach(function(it){ if(it.precio!=null) tot+=it.precio; }); }
+  b.set(hcol('compras').doc(), {tienda:ticketMeta.tienda||'', fecha:ticketMeta.fecha||new Date().toISOString().slice(0,10), total:Math.round(tot*100)/100, nItems:sel.length, by:(ticketPayer||USER||''), catTotals:catTotals, creado:Date.now()});
+  b.commit().then(function(){ $('ov-ticket').classList.remove('on'); toast('🧾 '+sel.length+' productos aplicados'); buzz(16); switchView('lista'); });
+});
+
+/* gastos */
+$('l-gastos').addEventListener('click', function(){ renderGastos(); $('ov-gastos').classList.add('on'); });
+$('gastos-close').addEventListener('click', function(){ $('ov-gastos').classList.remove('on'); });
+function eur(n){ return (Number(n)||0).toFixed(2).replace('.',','); }
+function renderGastos(){
+  var all=(S.compras||[]);
+  var shop=all.filter(function(c){return c.tipo!=='saldo';});
+  var saldos=all.filter(function(c){return c.tipo==='saldo';});
+  var paid={}, settlePaid={}, settleRecv={}, totalShop=0, mes=new Date().toISOString().slice(0,7), totMes=0;
+  shop.forEach(function(c){ var t=Number(c.total)||0; totalShop+=t; paid[c.by||'?']=(paid[c.by||'?']||0)+t; if(String(c.fecha||'').slice(0,7)===mes) totMes+=t; });
+  saldos.forEach(function(s){ var im=Number(s.total)||0; settlePaid[s.de]=(settlePaid[s.de]||0)+im; settleRecv[s.a]=(settleRecv[s.a]||0)+im; });
+  $('gastos-sum').innerHTML='Este mes: <b>'+eur(totMes)+' €</b> · Total histórico: '+eur(totalShop)+' €';
+  renderBudget(totMes); renderGCharts(shop);
+  var pplset={}; Object.keys(paid).forEach(function(k){if(k&&k!=='?')pplset[k]=1;}); if(USER)pplset[USER]=1; peopleKnown().forEach(function(p){if(p)pplset[p]=1;});
+  var people=Object.keys(pplset);
+  var rep=$('gastos-reparto');
+  if(people.length===2 && totalShop>0){
+    var a=people[0], b=people[1];
+    var balA=(paid[a]||0)-totalShop/2+(settlePaid[a]||0)-(settleRecv[a]||0);
+    var paidLine='<div style="margin-top:4px">'+esc(a)+' pagó <b>'+eur(paid[a]||0)+' €</b> · '+esc(b)+' pagó <b>'+eur(paid[b]||0)+' €</b></div>';
+    var amt=Math.abs(balA), balLine;
+    if(amt<0.01){ balLine='<div style="margin-top:6px">🤝 Estáis en paz</div>'; }
+    else { var debtor=balA>0?b:a, creditor=balA>0?a:b;
+      balLine='<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span><b>'+esc(debtor)+'</b> le debe <b>'+eur(amt)+' €</b> a '+esc(creditor)+'</span><button class="chip on" id="saldar-btn" data-de="'+esc(debtor)+'" data-a="'+esc(creditor)+'" data-im="'+amt.toFixed(2)+'">Saldar ✓</button></div>'; }
+    rep.innerHTML='<div class="banner" style="background:var(--accent-soft);color:var(--accent-soft-ink);border-color:var(--accent)"><b>Reparto 50/50</b>'+paidLine+balLine+'</div>';
+  } else { rep.innerHTML=''; }
+  var c=all.slice().sort(function(x,y){return (y.creado||0)-(x.creado||0);});
+  if(!c.length){ $('gastos-list').innerHTML='<div class="empty-state" style="padding:16px;color:var(--muted)">Aún no hay compras. Escanea un ticket 🧾 o añade un gasto manual.</div>'; return; }
+  $('gastos-list').innerHTML='<div class="card">'+c.map(function(x){
+    if(x.tipo==='saldo'){
+      return '<div class="item"><div class="it-main"><div class="it-name">🤝 Saldo</div><div class="it-sub">'+esc(x.fecha||'')+' · '+esc(x.de||'')+' → '+esc(x.a||'')+'</div></div><div class="qnum" style="min-width:auto;font-weight:700;color:var(--ink)">'+eur(x.total)+' €</div><button class="x" data-compra="'+x.id+'">×</button></div>';
+    }
+    return '<div class="item"><div class="it-main"><div class="it-name">'+(x.tienda?esc(x.tienda):'Compra')+'</div><div class="it-sub">'+esc(x.fecha||'')+(x.nItems?' · '+x.nItems+' productos':'')+(x.by?' · pagó '+esc(x.by):'')+'</div></div><div class="qnum" style="min-width:auto;font-weight:700;color:var(--ink)">'+eur(x.total)+' €</div><button class="x" data-compra="'+x.id+'">×</button></div>';
+  }).join('')+'</div>';
+}
+function renderBudget(totMes){
+  var el=$('gastos-budget'); if(!el) return;
+  var bud=Number(S.settings&&S.settings.budget)||0;
+  if(!bud){ el.innerHTML=''; return; }
+  var pct=Math.min(100,Math.round(totMes/bud*100)), r=totMes/bud;
+  var tok=r<0.8?'--ok':(r<=1?'--warn':'--bad');
+  var left=bud-totMes;
+  el.innerHTML='<div class="budget-box"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>Presupuesto del mes</span><b>'+eur(totMes)+' / '+eur(bud)+' €</b></div>'+
+    '<div class="gbar-tr" style="height:9px"><div class="gbar-fl" style="width:'+pct+'%;background:var('+tok+')"></div></div>'+
+    '<div style="font-size:12px;color:var(--muted);margin-top:4px">'+(left>=0?('Te quedan '+eur(left)+' €'):('Te has pasado '+eur(-left)+' €'))+'</div></div>';
+}
+function renderGCharts(shop){
+  var el=$('gastos-charts'); if(!el) return;
+  // por mes (últimos 6)
+  var byM={}; shop.forEach(function(c){ var m=String(c.fecha||'').slice(0,7); if(m) byM[m]=(byM[m]||0)+(Number(c.total)||0); });
+  var months=[]; var d=new Date();
+  for(var i=5;i>=0;i--){ var dd=new Date(d.getFullYear(),d.getMonth()-i,1); months.push(dd.getFullYear()+'-'+('0'+(dd.getMonth()+1)).slice(-2)); }
+  var maxM=Math.max.apply(null,months.map(function(m){return byM[m]||0;}).concat([1]));
+  var ML=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var mBars=months.map(function(m){ var v=byM[m]||0, h=Math.round(v/maxM*100); var mi=parseInt(m.slice(5,7))-1;
+    return '<div class="mb"><div class="mb-v">'+(v?eur(v):'')+'</div><div class="mb-bar" style="height:'+Math.max(3,h)+'%"></div><div class="mb-l">'+ML[mi]+'</div></div>'; }).join('');
+  var monthHtml='<div class="chart-ttl">Gasto por mes</div><div class="mbars">'+mBars+'</div>';
+  // por categoría (desde catTotals si existe)
+  var byC={}; shop.forEach(function(c){ if(c.catTotals){ Object.keys(c.catTotals).forEach(function(k){ byC[k]=(byC[k]||0)+(Number(c.catTotals[k])||0); }); } });
+  var catHtml='';
+  var cks=Object.keys(byC).sort(function(a,b){return byC[b]-byC[a];});
+  if(cks.length){
+    var maxC=byC[cks[0]]||1;
+    catHtml='<div class="chart-ttl" style="margin-top:12px">Gasto por categoría</div>'+cks.slice(0,8).map(function(k){
+      var v=byC[k], w=Math.round(v/maxC*100);
+      return '<div class="cbar"><div class="cbar-l">'+(CAT_EMOJI[k]||'📦')+' '+esc(k)+'</div><div class="cbar-tr"><div class="cbar-fl" style="width:'+Math.max(4,w)+'%"></div></div><div class="cbar-v">'+eur(v)+' €</div></div>';
+    }).join('');
+  }
+  el.innerHTML=monthHtml+catHtml;
+}
+$('budget-set').addEventListener('click', function(){
+  if(!db) return;
+  var cur=Number(S.settings&&S.settings.budget)||'';
+  var v=window.prompt('Presupuesto mensual compartido (€). Déjalo vacío para quitarlo:', cur);
+  if(v===null) return;
+  var n=parseFloat(String(v).replace(',','.'))||0;
+  fbSetBudget(n).then(function(){ toast(n?('🎯 Presupuesto: '+eur(n)+' €'):'Presupuesto quitado'); });
+});
+$('gastos-reparto').addEventListener('click', function(e){
+  var s=e.target.closest('#saldar-btn'); if(!s||!db) return;
+  var de=s.getAttribute('data-de'), a=s.getAttribute('data-a'), im=Number(s.getAttribute('data-im'))||0;
+  if(!window.confirm(de+' paga '+eur(im)+' € a '+a+' para quedar en paz. ¿Registrar?')) return;
+  hcol('compras').add({tipo:'saldo', de:de, a:a, total:im, fecha:new Date().toISOString().slice(0,10), by:de, creado:Date.now()}).then(function(){ toast('Cuentas saldadas 🤝'); buzz(14); });
+});
+/* gasto manual */
+$('gasto-add').addEventListener('click', function(){
+  $('ga-importe').value=''; $('ga-tienda').value='';
+  var ppl=peopleKnown(); if(!ppl.length&&USER)ppl=[USER];
+  window._gaPayer=USER||ppl[0]||'';
+  $('ga-payer').innerHTML=ppl.map(function(p){ return '<button class="chip'+(window._gaPayer===p?' on':'')+'" data-gp="'+esc(p)+'">'+esc(p||'yo')+'</button>'; }).join('');
+  $('ov-gasto').classList.add('on');
+});
+$('ga-payer').addEventListener('click', function(e){ var b=e.target.closest('[data-gp]'); if(!b)return; window._gaPayer=b.getAttribute('data-gp');
+  [].slice.call($('ga-payer').children).forEach(function(c){ c.classList.toggle('on', c.getAttribute('data-gp')===window._gaPayer); });
+});
+$('ga-cancel').addEventListener('click', function(){ $('ov-gasto').classList.remove('on'); });
+$('ga-save').addEventListener('click', function(){
+  var im=parseFloat(String($('ga-importe').value).replace(',','.')); if(isNaN(im)||im<=0||!db){ $('ga-importe').focus(); return; }
+  hcol('compras').add({tienda:$('ga-tienda').value.trim()||'Gasto', fecha:new Date().toISOString().slice(0,10), total:Math.round(im*100)/100, nItems:0, by:window._gaPayer||USER||'', manual:true, creado:Date.now()})
+    .then(function(){ $('ov-gasto').classList.remove('on'); toast('Gasto guardado'); buzz(12); });
+});
+function fbDeleteCompra(id){ return hcol('compras').doc(id).delete(); }
+$('gastos-list').addEventListener('click', function(e){
+  var b=e.target.closest('[data-compra]'); if(!b||!db) return;
+  var id=b.getAttribute('data-compra'); var x=(S.compras||[]).filter(function(c){return c.id===id;})[0];
+  if(!window.confirm('¿Borrar esta compra'+(x&&x.total?' de '+(Number(x.total)).toFixed(2).replace('.',',')+' €':'')+'?')) return;
+  fbDeleteCompra(id).then(function(){ toast('Compra borrada'); });
+});
+
+/* ===== catálogo de productos ===== */
+var prodsQuery='', imgFetching={}, prodStore='all';
+function prodTiendas(){ var s={}; (S.productos||[]).forEach(function(p){ if(p.tienda) s[p.tienda]=1; }); return Object.keys(s); }
+function renderProdFilters(){
+  var el=$('prods-filters'); if(!el) return;
+  var ts=prodTiendas();
+  if(!ts.length){ el.innerHTML=''; return; }
+  var chips=[['all','Todos']].concat(ts.map(function(t){return [t,'🏪 '+t];}));
+  el.innerHTML=chips.map(function(c){return '<button class="chip'+(prodStore===c[0]?' on':'')+'" data-ps="'+esc(c[0])+'">'+esc(c[1])+'</button>';}).join('');
+}
+function prodPrice(p){
+  var n=Number(p.pN)||0;
+  if(n>1){ return '~'+(Math.round(p.pSum/n*100)/100).toFixed(2).replace('.',',')+' €'; }
+  if(p.precio!=null&&p.precio!=='') return String(p.precio).replace('.',',')+' €';
+  return '';
+}
+function renderProds(){
+  renderProdFilters();
+  var el=$('prods-list'); if(!el) return; var q=normStr(prodsQuery);
+  var list=(S.productos||[]).slice();
+  if(prodStore!=='all') list=list.filter(function(p){return p.tienda===prodStore;});
+  if(q) list=list.filter(function(p){return normStr(p.nombre).indexOf(q)>-1;});
+  list.sort(function(a,b){ return (Number(b.veces)||0)-(Number(a.veces)||0) || normStr(a.nombre).localeCompare(normStr(b.nombre)); });
+  if(!list.length){ el.innerHTML='<div class="empty-state" style="padding:20px;color:var(--muted)">'+(q||prodStore!=='all'?'Sin resultados.':'Aún no hay productos. Se llenan al comprar un ticket o escanear.')+'</div>'; return; }
+  el.innerHTML='<div class="card">'+list.slice(0,250).map(function(p){
+    var ph = p.img ? '<span class="ph"><img src="'+esc(p.img)+'" loading="lazy" onerror="this.parentNode.textContent=\''+(CAT_EMOJI[p.categoria]||'📦')+'\'"></span>' : '<span class="ph">'+(CAT_EMOJI[p.categoria]||'📦')+'</span>';
+    var sub=[p.tienda?('🏪 '+esc(p.tienda)):'', p.veces?('×'+p.veces):''].filter(Boolean).join(' · ');
+    var pp=prodPrice(p); var pr=pp?('<span class="pp">'+pp+'</span>'):'';
+    return '<div class="prod" data-prod="'+p.id+'">'+ph+'<div class="pm"><div class="pn">'+esc(p.nombre)+'</div>'+(sub?'<div class="ps">'+sub+'</div>':'')+'</div>'+pr+'<button class="x" data-delprod="'+p.id+'" style="margin-left:4px">×</button></div>';
+  }).join('')+'</div>';
+  fillProdImages(list);
+}
+var MERCIMG=null;
+function buildMercIndex(){ MERCIMG={}; for(var i=0;i<MERC.length;i++){ if(MERC[i].img) MERCIMG[MERCN[i]]=MERC[i].img; } }
+function mercMatch(name){
+  if(!MERC.length) return '';
+  if(!MERCIMG) buildMercIndex();
+  var nn=normStr(name);
+  if(MERCIMG[nn]) return MERCIMG[nn];           // 1) exacto
+  var toks=nn.split(/[^a-z0-9]+/).filter(function(t){return t.length>=4;});
+  if(!toks.length) return '';
+  // 2) mejor solape: más palabras compartidas, luego nombre más corto
+  var best='', bestScore=0, bestLen=1e9;
+  for(var i=0;i<MERC.length;i++){ if(!MERC[i].img) continue; var mn=MERCN[i], sc=0;
+    for(var k=0;k<toks.length;k++){ if(mn.indexOf(toks[k])>-1) sc++; }
+    if(sc>0 && (sc>bestScore || (sc===bestScore && mn.length<bestLen))){ best=MERC[i].img; bestScore=sc; bestLen=mn.length; }
+  }
+  return best;
+}
+function fillProdImages(list){
+  if(!MERC.length||!db) return;
+  list.forEach(function(p){
+    if(imgFetching[p.id] || p.imgManual) return;
+    var m=mercMatch(p.nombre);
+    if(m){ if(p.img!==m){ imgFetching[p.id]=1; hcol('productos').doc(p.id).update({img:m}); } return; }
+    // sin match: borra foto OFF que venga de búsqueda (sin código de barras) por errónea
+    if(p.img && /openfoodfacts/i.test(p.img) && !p.barcode){ imgFetching[p.id]=1; hcol('productos').doc(p.id).update({img:''}); }
+  });
+}
+$('prods-search').addEventListener('input', function(){ prodsQuery=this.value; renderProds(); });
+$('prods-filters').addEventListener('click', function(e){ var c=e.target.closest('[data-ps]'); if(!c)return; prodStore=c.getAttribute('data-ps'); renderProds(); });
+/* cambiar foto a mano */
+var piProd=null;
+function mercCandidates(name){
+  if(!MERC.length) return [];
+  var nn=normStr(name); var toks=nn.split(/[^a-z0-9]+/).filter(function(t){return t.length>=3;});
+  var scored=[];
+  for(var i=0;i<MERC.length;i++){ if(!MERC[i].img) continue; var mn=MERCN[i], sc=0;
+    for(var k=0;k<toks.length;k++){ if(mn.indexOf(toks[k])>-1) sc++; }
+    if(sc>0) scored.push({n:MERC[i].n,img:MERC[i].img,sc:sc,len:mn.length}); }
+  scored.sort(function(a,b){ return b.sc-a.sc || a.len-b.len; });
+  return scored.slice(0,9);
+}
+function openProdImg(p){
+  piProd=p; $('pi-name').textContent='"'+p.nombre+'" — toca la foto correcta:';
+  var cands=mercCandidates(p.nombre);
+  $('pi-grid').innerHTML = cands.length ? cands.map(function(c){ return '<div data-img="'+esc(c.img)+'" title="'+esc(c.n)+'" style="cursor:pointer;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:1"><img src="'+esc(c.img)+'" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div>'; }).join('') : '<div class="empty-state" style="grid-column:1/-1;padding:16px;color:var(--muted)">No encuentro fotos en Mercadona para esto.</div>';
+  $('ov-prodimg').classList.add('on');
+}
+$('pi-grid').addEventListener('click', function(e){ var d=e.target.closest('[data-img]'); if(!d||!piProd||!db)return; hcol('productos').doc(piProd.id).update({img:d.getAttribute('data-img'),imgManual:true}); $('ov-prodimg').classList.remove('on'); toast('Foto cambiada'); buzz(10); });
+$('pi-none').addEventListener('click', function(){ if(!piProd||!db)return; hcol('productos').doc(piProd.id).update({img:'',imgManual:true}); $('ov-prodimg').classList.remove('on'); toast('Foto quitada'); });
+$('pi-close').addEventListener('click', function(){ $('ov-prodimg').classList.remove('on'); });
+$('prods-list').addEventListener('click', function(e){
+  if(!db) return;
+  var del=e.target.closest('[data-delprod]');
+  if(del){ hcol('productos').doc(del.getAttribute('data-delprod')).delete(); buzz(8); return; }
+  var row=e.target.closest('[data-prod]'); if(!row) return;
+  var p=(S.productos||[]).filter(function(x){return x.id===row.getAttribute('data-prod');})[0]; if(!p) return;
+  if(e.target.closest('.ph')){ openProdImg(p); return; }
+  fbAddItem({nombre:p.nombre, categoria:p.categoria, precio:p.precio||'', img:p.img||''}); toast('Añadido: '+p.nombre); buzz(10);
+});
+
+/* habituales */
+fillCats($('hab-cat'));
+function fbAddStaple(it){ if(S.staples.some(function(x){return normStr(x.nombre)===normStr(it.nombre);})) return Promise.resolve(); return hcol('staples').add({nombre:it.nombre,cantidad:it.cantidad||'',unidad:it.unidad||'',categoria:it.categoria||'Otros'}); }
+function fbRemoveStaple(id){ return hcol('staples').doc(id).delete(); }
+function renderStaples(){
+  var el=$('hab-list'); if(!el) return;
+  var d=S.staples||[];
+  if(!d.length){ el.innerHTML='<div class="empty-state" style="padding:16px;color:var(--muted)">Aún no hay habituales.</div>'; return; }
+  el.innerHTML='<div class="card">'+d.map(function(x){
+    var q=[x.cantidad,x.unidad].filter(Boolean).join(' ');
+    return '<div class="item"><div class="it-main"><div class="it-name">'+esc(x.nombre)+'</div>'+(q?'<div class="it-sub">'+esc(q)+'</div>':'')+'</div>'+
+      '<button class="x" data-staple="'+x.id+'">×</button></div>';
+  }).join('')+'</div>';
+}
+$('l-hab').addEventListener('click', function(){ $('ov-hab').classList.add('on'); });
+$('hab-close').addEventListener('click', function(){ $('ov-hab').classList.remove('on'); });
+$('hab-add').addEventListener('click', function(){
+  var n=$('hab-nombre').value.trim(); if(!n||!db) return;
+  fbAddStaple({nombre:n,cantidad:$('hab-cant').value.trim(),unidad:$('hab-unid').value.trim(),categoria:$('hab-cat').value});
+  $('hab-nombre').value='';$('hab-cant').value='';$('hab-unid').value='';$('hab-nombre').focus();
+});
+$('hab-nombre').addEventListener('keydown', function(e){ if(e.key==='Enter') $('hab-add').click(); });
+$('hab-list').addEventListener('click', function(e){ var b=e.target.closest('[data-staple]'); if(!b||!db) return; fbRemoveStaple(b.getAttribute('data-staple')); });
+$('hab-addall').addEventListener('click', function(){
+  if(!S.staples.length){ toast('No hay habituales'); return; }
+  fbAddItems(S.staples.map(function(x){return {nombre:x.nombre,cantidad:x.cantidad,unidad:x.unidad,categoria:x.categoria};})).then(function(){
+    $('ov-hab').classList.remove('on'); toast('Habituales añadidos'); switchView('lista');
+  });
+});
+
+['ov-rec','ov-slot','ov-gen','ov-desp','ov-name','ov-cfg','ov-hab','ov-item','ov-ticket','ov-gastos','ov-gasto','ov-prodimg'].forEach(function(id){ $(id).addEventListener('click',function(e){ if(e.target===this) this.classList.remove('on'); }); });
+
+/* tema: eventos */
+function openCfg(){ renderCfg(); $('cfg-ticket').value=localStorage.getItem('lcr_gemini_key')||'';
+  var go=goals(); $('cfg-goal-kcal').value=go.kcal||''; $('cfg-goal-p').value=go.p||''; notifStatus(); $('ov-cfg').classList.add('on'); }
+function saveCfgTicket(){ localStorage.setItem('lcr_gemini_key', $('cfg-ticket').value.trim()); }
+function saveGoals(){ localStorage.setItem('lcr_goal_kcal', String(parseInt($('cfg-goal-kcal').value)||0)); localStorage.setItem('lcr_goal_p', String(parseInt($('cfg-goal-p').value)||0)); renderMenu(); }
+function notifStatus(){ var el=$('cfg-notif-st'); if(!el) return; var p=(window.Notification?Notification.permission:'unsupported');
+  if(p==='granted'){ el.textContent='✅ Avisos activados'; $('cfg-notif').style.display='none'; }
+  else if(p==='denied'){ el.textContent='⚠️ Bloqueados. Actívalos en Ajustes del móvil.'; $('cfg-notif').style.display='none'; }
+  else if(p==='unsupported'){ el.textContent='Este móvil no soporta avisos.'; $('cfg-notif').style.display='none'; }
+  else { el.textContent='Recibe aviso cuando tu pareja añade algo urgente o termina la compra.'; $('cfg-notif').style.display=''; } }
+$('cfg').addEventListener('click', openCfg);
+$('cfg-ticket').addEventListener('change', saveCfgTicket);
+$('cfg-goal-kcal').addEventListener('change', saveGoals);
+$('cfg-goal-p').addEventListener('change', saveGoals);
+$('cfg-notif').addEventListener('click', function(){ if(!window.Notification){ notifStatus(); return; }
+  Notification.requestPermission().then(function(){ notifStatus(); if(Notification.permission==='granted'){ localStorage.setItem('lcr_seen_ts', String(Date.now())); toast('🔔 Avisos activados'); } }); });
+$('cfg-close').addEventListener('click', function(){ saveCfgTicket(); saveGoals(); $('ov-cfg').classList.remove('on'); });
+$('cfg-themes').addEventListener('click', function(e){ var b=e.target.closest('[data-theme]'); if(!b)return; cfg.theme=b.getAttribute('data-theme'); localStorage.setItem('lcr_theme',cfg.theme); applyTheme(); renderCfg(); });
+$('cfg-modes').addEventListener('click', function(e){ var b=e.target.closest('[data-mode]'); if(!b)return; cfg.mode=b.getAttribute('data-mode'); localStorage.setItem('lcr_mode',cfg.mode); applyTheme(); renderCfg(); });
+
+/* identidad */
+function refreshWho(){ $('who').textContent='👤 '+(USER||'yo'); }
+$('who').addEventListener('click', function(){ $('name-input').value=USER; $('ov-name').classList.add('on'); setTimeout(function(){$('name-input').focus();},100); });
+$('name-save').addEventListener('click', function(){ var n=$('name-input').value.trim(); if(!n) return; USER=n; localStorage.setItem('lcr_user',n); menuUser=USER; refreshWho(); $('ov-name').classList.remove('on'); render(); });
+$('name-input').addEventListener('keydown', function(e){ if(e.key==='Enter') $('name-save').click(); });
+
+/* invitar */
+$('invite').addEventListener('click', function(){
+  var url=location.origin+location.pathname+'#h='+(HID||localStorage.getItem('lcr_hid')||'');
+  var text='Únete a nuestra lista de la compra 🛒🍽️\n'+url;
+  if(navigator.share){ navigator.share({title:'Lista & Recetas',text:text,url:url}).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(url).then(function(){toast('Enlace copiado');}); }
+  else { window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank'); }
+});
+
+/* nav */
+var TITLES={lista:'Lista de la compra',recetas:'Recetas',menu:'Menú semanal',prods:'Productos'};
+function switchView(v){
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v);});
+  $('ttl').textContent=TITLES[v]||'';
+  if(v==='prods'){ prodsQuery=''; if($('prods-search'))$('prods-search').value=''; renderProds(); }
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(function(b){ b.addEventListener('click',function(){switchView(b.getAttribute('data-v'));}); });
+
+/* arranque */
+refreshWho();
+try{ var c=localStorage.getItem('lcr_state'); if(c){ S=JSON.parse(c); render(); setStatus('Guardado local',''); } }catch(e){}
+if(!USER) $('ov-name').classList.add('on');
+window.addEventListener('offline', function(){ setStatus('Sin conexión (modo offline)','off'); });
+window.addEventListener('online', function(){ setStatus('Sincronizado',''); });
+initFirebase();
+if('serviceWorker' in navigator){
+  var _reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){ if(_reloading) return; _reloading=true; location.reload(); });
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    reg.addEventListener('updatefound', function(){
+      var nw=reg.installing; if(!nw) return;
+      nw.addEventListener('statechange', function(){ if(nw.state==='installed' && navigator.serviceWorker.controller){ nw.postMessage&&nw.postMessage('skipWaiting'); } });
+    });
+    setInterval(function(){ reg.update(); }, 60*60*1000);
+  }).catch(function(){});
+}
+</script>
+</body>
+</html>
