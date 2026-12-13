@@ -2317,6 +2317,49 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("sw.js").catch(function(e){console.log("SW no registrado:",e)});
   });
 }
+
+/* ===== Puente Mi Panel: enviar la compra de Fitness a la lista ===== */
+try{
+  (function(){
+    function nombreDe(k){ return (F[k]&&F[k][6])||k; }
+    function catDe(k){ return (F[k]&&F[k][5])||'Otros'; }
+    function cantDe(k){
+      var q=ULTIMA_CESTA[k];
+      if(k==='proteina') return Math.ceil(q*30)+' g';
+      if(k==='creatina') return Math.round(q)+' g';
+      return fmtQ(F[k][4], q);
+    }
+    function construir(){
+      renderBasket();
+      var items=[];
+      Object.keys(ULTIMA_CESTA||{}).forEach(function(k){
+        if(!F[k]) return;
+        if(DESPENSA[k]) return;            // "ya lo tengo" -> no hace falta comprar
+        items.push({nombre:nombreDe(k), cantidad:cantDe(k), unidad:'', categoria:catDe(k)});
+      });
+      return items;
+    }
+    function enviar(){
+      var items=construir();
+      if(!items.length){ alert('No hay nada que enviar: ajusta tus comidas o revisa la despensa.'); return; }
+      parent.postMessage({type:'MP_ADD_ITEMS', items:items}, '*');
+    }
+    function pon(){
+      var cont=document.getElementById('p-compra'); if(!cont) return;
+      if(document.getElementById('mp-send')) return;
+      var lead=document.getElementById('compra-lead');
+      var b=document.createElement('button');
+      b.id='mp-send'; b.type='button';
+      b.textContent='🛒 Enviar lo que falta a la lista de la compra';
+      b.style.cssText='width:100%;margin:4px 0 14px;padding:14px;border:0;border-radius:14px;background:#2ecc71;color:#06220f;font:800 15px -apple-system,sans-serif;cursor:pointer';
+      b.addEventListener('click', enviar);
+      if(lead && lead.parentNode){ lead.parentNode.insertBefore(b, lead.nextSibling); }
+      else { cont.insertBefore(b, cont.firstChild); }
+    }
+    if(document.readyState!=='loading') pon(); else document.addEventListener('DOMContentLoaded', pon);
+    setTimeout(pon, 800); setTimeout(pon, 2000);
+  })();
+}catch(e){ console.log('Puente Mi Panel (fitness):', e); }
 })();
 </script>
 </body>

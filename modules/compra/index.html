@@ -2849,5 +2849,23 @@ if('serviceWorker' in navigator){
   }).catch(function(){});
 }
 </script>
+<script>
+/* ===== Puente Mi Panel: recibir items desde Fitness ===== */
+(function(){
+  var cola=null, iv=null, n=0;
+  function listo(){ return typeof fbAddItems==='function' && typeof db!=='undefined' && db; }
+  function flush(){
+    if(!cola) return;
+    if(!listo()) return;
+    try{ fbAddItems(cola); }catch(e){ console.log('Puente Mi Panel (compra):',e); }
+    cola=null; if(iv){clearInterval(iv);iv=null;}
+  }
+  window.addEventListener('message', function(ev){
+    var d=ev.data; if(!d || d.type!=='MP_ADD_ITEMS' || !Array.isArray(d.items)) return;
+    cola=d.items; n=0; flush();
+    if(cola && !iv){ iv=setInterval(function(){ n++; if(!cola||n>40){clearInterval(iv);iv=null;return;} flush(); }, 500); }
+  });
+})();
+</script>
 </body>
 </html>

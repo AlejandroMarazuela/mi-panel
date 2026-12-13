@@ -152,6 +152,30 @@
   }
 
   refreshHome();
+
+  // ===== Puente: Fitness manda su compra -> módulo Compra (Firebase) =====
+  function toast(msg){
+    var t=document.createElement('div');
+    t.textContent=msg;
+    t.style.cssText='position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);'+
+      'transform:translateX(-50%);background:var(--accent);color:#06220f;font-weight:800;font-size:14px;'+
+      'padding:12px 18px;border-radius:14px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:88%;text-align:center';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.style.transition='opacity .4s'; t.style.opacity='0'; setTimeout(function(){ t.remove(); },400); }, 2600);
+  }
+  window.addEventListener('message', function(ev){
+    var d=ev.data; if(!d || d.type!=='MP_ADD_ITEMS') return;
+    var fr=document.getElementById('f-compra');
+    function fwd(){ try{ fr.contentWindow.postMessage(d,'*'); }catch(e){} }
+    if(!loaded['compra']){
+      loaded['compra']=true;
+      fr.addEventListener('load', function(){ setTimeout(fwd,500); });
+      fr.src=fr.dataset.src;
+    } else { fwd(); }
+    setTimeout(fwd,1500); setTimeout(fwd,3000);   // reintentos por si Firebase tarda
+    show('compra');
+    toast('🛒 Enviado a la compra: '+(d.items?d.items.length:0)+' producto(s)');
+  });
 })();
 </script>
 </body>
