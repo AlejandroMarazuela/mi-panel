@@ -2867,5 +2867,45 @@ if('serviceWorker' in navigator){
   });
 })();
 </script>
+<style id="ios-skin">
+/* ===== Mi Panel · skin iOS (oscuro + azul de sistema) ===== */
+:root{
+  --bg:#000000; --ink:#FFFFFF; --muted:#98989E; --faint:#8E8E93; --line:#2A2A2C;
+  /* nombres de Fitness */
+  --panel:#1C1C1E; --panel2:#2C2C2E;
+  --iron:#0A84FF; --iron-dim:rgba(10,132,255,.16);
+  --fresh:#30D158; --fresh-dim:rgba(48,209,88,.16);
+  --sky:#64D2FF; --sky-dim:rgba(100,210,255,.16);
+  --plum:#BF5AF2; --plum-dim:rgba(191,90,242,.16);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  /* nombres de Compra */
+  --card:#1C1C1E; --field:#1C1C1E; --bar:rgba(0,0,0,.82);
+  --accent:#0A84FF; --accent-ink:#FFFFFF; --accent-soft:rgba(10,132,255,.16); --accent-soft-ink:#5AC8FA; --green:#30D158;
+  --shadow:none; --r:16px;
+}
+html,body{background:var(--bg)!important;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+/* ---- formas iOS: esquinas generosas ---- */
+.card,.meal,.grp,.note,.panel,.box,.tile,.sheet,.modal,.pmodal,.ov,details{border-radius:16px!important}
+button,.btn,.chip,.chg,.tab,.seg,.pill,.sug,.opt{border-radius:12px!important}
+/* ---- campos de formulario estilo iOS ---- */
+input,select,textarea{
+  background:var(--field)!important;color:var(--ink)!important;border:1px solid var(--line)!important;
+  border-radius:12px!important;-webkit-appearance:none;appearance:none;font-size:16px!important;padding:12px 14px!important}
+::placeholder{color:var(--faint)!important;opacity:1}
+/* ---- botón primario iOS: azul lleno, pill ---- */
+.btn.primary,.primary,.full.primary,button.primary{
+  background:var(--accent)!important;color:#fff!important;border:0!important;border-radius:14px!important;font-weight:600!important}
+/* ---- separadores finos ---- */
+hr,.sep,.divider{border:0!important;border-top:1px solid var(--line)!important}
+/* ---- diálogos / sheets estilo iOS (backdrop con blur) ---- */
+.pmodal,.ov,.overlay,.modal-bg,.backdrop,.sheet-bg{background:rgba(0,0,0,.48)!important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pmodal>*,.ov>*,.overlay>*,.sheet,.modal{border-radius:20px!important;border:.5px solid rgba(255,255,255,.08)!important}
+/* ---- selección/acento del sistema ---- */
+::selection{background:rgba(10,132,255,.35)}
+a{color:var(--accent)}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
+</style>
 </body>
 </html>
